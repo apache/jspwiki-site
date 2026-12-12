@@ -325,157 +325,158 @@
 <span class="source-line-no">312</span><span id="line-312">        //</span>
 <span class="source-line-no">313</span><span id="line-313">        final Context entryCtx = context.clone();</span>
 <span class="source-line-no">314</span><span id="line-314">        entryCtx.setPage( entry );</span>
-<span class="source-line-no">315</span><span id="line-315"></span>
-<span class="source-line-no">316</span><span id="line-316">        String html = engine.getManager( RenderingManager.class ).getHTML( entryCtx, engine.getManager( PageManager.class ).getPage( entry.getName() ) );</span>
-<span class="source-line-no">317</span><span id="line-317"></span>
-<span class="source-line-no">318</span><span id="line-318">        // Extract the first h1/h2/h3 as title, and replace with null</span>
-<span class="source-line-no">319</span><span id="line-319">        buffer.append("&lt;div class=\"weblogentrytitle\"&gt;\n");</span>
-<span class="source-line-no">320</span><span id="line-320">        final Matcher matcher = HEADINGPATTERN.matcher( html );</span>
-<span class="source-line-no">321</span><span id="line-321">        if ( matcher.find() ) {</span>
-<span class="source-line-no">322</span><span id="line-322">            final String title = matcher.group(2);</span>
-<span class="source-line-no">323</span><span id="line-323">            html = matcher.replaceFirst("");</span>
-<span class="source-line-no">324</span><span id="line-324">            buffer.append( title );</span>
-<span class="source-line-no">325</span><span id="line-325">        } else {</span>
-<span class="source-line-no">326</span><span id="line-326">            buffer.append( entry.getName() );</span>
-<span class="source-line-no">327</span><span id="line-327">        }</span>
-<span class="source-line-no">328</span><span id="line-328">        buffer.append("&lt;/div&gt;\n");</span>
-<span class="source-line-no">329</span><span id="line-329">        buffer.append("&lt;div class=\"weblogentrybody\"&gt;\n");</span>
-<span class="source-line-no">330</span><span id="line-330"></span>
-<span class="source-line-no">331</span><span id="line-331">        final int preview = TextUtil.parseIntParameter(params.get(PARAM_PREVIEW), 0);</span>
-<span class="source-line-no">332</span><span id="line-332">        if (preview &gt; 0) {</span>
-<span class="source-line-no">333</span><span id="line-333">            //</span>
-<span class="source-line-no">334</span><span id="line-334">            // We start with the first 'preview' number of characters from the text,</span>
-<span class="source-line-no">335</span><span id="line-335">            // and then add characters to it until we get to a linebreak.</span>
-<span class="source-line-no">336</span><span id="line-336">            // The idea is that cutting off at a linebreak is less likely</span>
-<span class="source-line-no">337</span><span id="line-337">            // to disturb the HTML and leave us with garbled output.</span>
-<span class="source-line-no">338</span><span id="line-338">            //</span>
-<span class="source-line-no">339</span><span id="line-339">            boolean hasBeenCutOff = false;</span>
-<span class="source-line-no">340</span><span id="line-340">            int cutoff = Math.min(preview, html.length());</span>
-<span class="source-line-no">341</span><span id="line-341">            while (cutoff &lt; html.length()) {</span>
-<span class="source-line-no">342</span><span id="line-342">                if (html.charAt(cutoff) == '\r' || html.charAt(cutoff) == '\n') {</span>
-<span class="source-line-no">343</span><span id="line-343">                    hasBeenCutOff = true;</span>
-<span class="source-line-no">344</span><span id="line-344">                    break;</span>
-<span class="source-line-no">345</span><span id="line-345">                }</span>
-<span class="source-line-no">346</span><span id="line-346">                cutoff++;</span>
-<span class="source-line-no">347</span><span id="line-347">            }</span>
-<span class="source-line-no">348</span><span id="line-348">            buffer.append( html, 0, cutoff );</span>
-<span class="source-line-no">349</span><span id="line-349">            if (hasBeenCutOff) {</span>
-<span class="source-line-no">350</span><span id="line-350">                buffer.append( " &lt;a href=\"" ).append( entryCtx.getURL( ContextEnum.PAGE_VIEW.getRequestContext(), entry.getName() ) ).append( "\"&gt;" ).append( rb.getString( "weblogentryplugin.more" ) ).append( "&lt;/a&gt;\n" );</span>
-<span class="source-line-no">351</span><span id="line-351">            }</span>
-<span class="source-line-no">352</span><span id="line-352">        } else {</span>
-<span class="source-line-no">353</span><span id="line-353">            buffer.append(html);</span>
-<span class="source-line-no">354</span><span id="line-354">        }</span>
-<span class="source-line-no">355</span><span id="line-355">        buffer.append("&lt;/div&gt;\n");</span>
-<span class="source-line-no">356</span><span id="line-356"></span>
-<span class="source-line-no">357</span><span id="line-357">        //</span>
-<span class="source-line-no">358</span><span id="line-358">        //  Append footer</span>
-<span class="source-line-no">359</span><span id="line-359">        //</span>
-<span class="source-line-no">360</span><span id="line-360">        buffer.append("&lt;div class=\"weblogentryfooter\"&gt;\n");</span>
-<span class="source-line-no">361</span><span id="line-361"></span>
-<span class="source-line-no">362</span><span id="line-362">        String author = entry.getAuthor();</span>
-<span class="source-line-no">363</span><span id="line-363"></span>
-<span class="source-line-no">364</span><span id="line-364">        if( author != null ) {</span>
-<span class="source-line-no">365</span><span id="line-365">            if( engine.getManager( PageManager.class ).wikiPageExists(author) ) {</span>
-<span class="source-line-no">366</span><span id="line-366">                author = "&lt;a href=\""+entryCtx.getURL( ContextEnum.PAGE_VIEW.getRequestContext(), author )+"\"&gt;"+engine.getManager( RenderingManager.class ).beautifyTitle(author)+"&lt;/a&gt;";</span>
-<span class="source-line-no">367</span><span id="line-367">            }</span>
-<span class="source-line-no">368</span><span id="line-368">        } else {</span>
-<span class="source-line-no">369</span><span id="line-369">            author = "AnonymousCoward";</span>
-<span class="source-line-no">370</span><span id="line-370">        }</span>
-<span class="source-line-no">371</span><span id="line-371"></span>
-<span class="source-line-no">372</span><span id="line-372">        buffer.append( MessageFormat.format( rb.getString( "weblogentryplugin.postedby" ), author ) );</span>
-<span class="source-line-no">373</span><span id="line-373">        buffer.append( "&lt;a href=\"" ).append( entryCtx.getURL( ContextEnum.PAGE_VIEW.getRequestContext(), entry.getName() ) ).append( "\"&gt;" ).append( rb.getString( "weblogentryplugin.permalink" ) ).append( "&lt;/a&gt;" );</span>
-<span class="source-line-no">374</span><span id="line-374">        final String commentPageName = TextUtil.replaceString( entry.getName(), "blogentry", "comments" );</span>
-<span class="source-line-no">375</span><span id="line-375"></span>
-<span class="source-line-no">376</span><span id="line-376">        if( hasComments ) {</span>
-<span class="source-line-no">377</span><span id="line-377">            final int numComments = guessNumberOfComments( engine, commentPageName );</span>
-<span class="source-line-no">378</span><span id="line-378"></span>
-<span class="source-line-no">379</span><span id="line-379">            //</span>
-<span class="source-line-no">380</span><span id="line-380">            //  We add the number of comments to the URL so that the user's browsers would realize that the page has changed.</span>
-<span class="source-line-no">381</span><span id="line-381">            //</span>
-<span class="source-line-no">382</span><span id="line-382">            buffer.append( "&amp;nbsp;&amp;nbsp;" );</span>
-<span class="source-line-no">383</span><span id="line-383"></span>
-<span class="source-line-no">384</span><span id="line-384">            final String addcomment = rb.getString("weblogentryplugin.addcomment");</span>
-<span class="source-line-no">385</span><span id="line-385"></span>
-<span class="source-line-no">386</span><span id="line-386">            buffer.append( "&lt;a href=\"" ).append( entryCtx.getURL( ContextEnum.PAGE_COMMENT.getRequestContext(), commentPageName, "nc=" + numComments ) ).append( "\"&gt;" ).append( MessageFormat.format( addcomment, numComments ) ).append( "&lt;/a&gt;" );</span>
-<span class="source-line-no">387</span><span id="line-387">        }</span>
-<span class="source-line-no">388</span><span id="line-388"></span>
-<span class="source-line-no">389</span><span id="line-389">        buffer.append("&lt;/div&gt;\n");</span>
-<span class="source-line-no">390</span><span id="line-390"></span>
-<span class="source-line-no">391</span><span id="line-391">        //  Done, close</span>
-<span class="source-line-no">392</span><span id="line-392">        buffer.append("&lt;/div&gt;\n");</span>
-<span class="source-line-no">393</span><span id="line-393">    }</span>
-<span class="source-line-no">394</span><span id="line-394"></span>
-<span class="source-line-no">395</span><span id="line-395">    private int guessNumberOfComments( final Engine engine, final String commentpage ) {</span>
-<span class="source-line-no">396</span><span id="line-396">        final String pagedata = engine.getManager( PageManager.class ).getPureText( commentpage, WikiProvider.LATEST_VERSION );</span>
-<span class="source-line-no">397</span><span id="line-397">        if( pagedata == null || pagedata.trim().isEmpty() ) {</span>
-<span class="source-line-no">398</span><span id="line-398">            return 0;</span>
-<span class="source-line-no">399</span><span id="line-399">        }</span>
-<span class="source-line-no">400</span><span id="line-400"></span>
-<span class="source-line-no">401</span><span id="line-401">        return TextUtil.countSections( pagedata );</span>
-<span class="source-line-no">402</span><span id="line-402">    }</span>
-<span class="source-line-no">403</span><span id="line-403"></span>
-<span class="source-line-no">404</span><span id="line-404">    /**</span>
-<span class="source-line-no">405</span><span id="line-405">     *  Attempts to locate all pages that correspond to the</span>
-<span class="source-line-no">406</span><span id="line-406">     *  blog entry pattern.  Will only consider the days on the dates; not the hours and minutes.</span>
-<span class="source-line-no">407</span><span id="line-407">     *</span>
-<span class="source-line-no">408</span><span id="line-408">     *  @param engine Engine which is used to get the pages</span>
-<span class="source-line-no">409</span><span id="line-409">     *  @param baseName The basename (e.g. "Main" if you want "Main_blogentry_xxxx")</span>
-<span class="source-line-no">410</span><span id="line-410">     *  @param start The date which is the first to be considered</span>
-<span class="source-line-no">411</span><span id="line-411">     *  @param end   The end date which is the last to be considered</span>
-<span class="source-line-no">412</span><span id="line-412">     *  @return a list of pages with their FIRST revisions.</span>
-<span class="source-line-no">413</span><span id="line-413">     */</span>
-<span class="source-line-no">414</span><span id="line-414">    public List&lt; Page &gt; findBlogEntries( final Engine engine, String baseName, final Date start, final Date end ) {</span>
-<span class="source-line-no">415</span><span id="line-415">        final PageManager mgr = engine.getManager( PageManager.class );</span>
-<span class="source-line-no">416</span><span id="line-416">        final Set&lt; String &gt; allPages = engine.getManager( ReferenceManager.class ).findCreated();</span>
-<span class="source-line-no">417</span><span id="line-417">        final ArrayList&lt; Page &gt; result = new ArrayList&lt;&gt;();</span>
-<span class="source-line-no">418</span><span id="line-418"></span>
-<span class="source-line-no">419</span><span id="line-419">        baseName = makeEntryPage( baseName );</span>
-<span class="source-line-no">420</span><span id="line-420"></span>
-<span class="source-line-no">421</span><span id="line-421">        for( final String pageName : allPages ) {</span>
-<span class="source-line-no">422</span><span id="line-422">            if( pageName.startsWith( baseName ) ) {</span>
-<span class="source-line-no">423</span><span id="line-423">                try {</span>
-<span class="source-line-no">424</span><span id="line-424">                    final Page firstVersion = mgr.getPageInfo( pageName, 1 );</span>
-<span class="source-line-no">425</span><span id="line-425">                    final Date d = firstVersion.getLastModified();</span>
-<span class="source-line-no">426</span><span id="line-426"></span>
-<span class="source-line-no">427</span><span id="line-427">                    if( d.after( start ) &amp;&amp; d.before( end ) ) {</span>
-<span class="source-line-no">428</span><span id="line-428">                        result.add( firstVersion );</span>
-<span class="source-line-no">429</span><span id="line-429">                    }</span>
-<span class="source-line-no">430</span><span id="line-430">                } catch( final Exception e ) {</span>
-<span class="source-line-no">431</span><span id="line-431">                    LOG.debug( "Page name :" + pageName + " was suspected as a blog entry but it isn't because of parsing errors", e );</span>
-<span class="source-line-no">432</span><span id="line-432">                }</span>
-<span class="source-line-no">433</span><span id="line-433">            }</span>
-<span class="source-line-no">434</span><span id="line-434">        }</span>
-<span class="source-line-no">435</span><span id="line-435"></span>
-<span class="source-line-no">436</span><span id="line-436">        return result;</span>
-<span class="source-line-no">437</span><span id="line-437">    }</span>
-<span class="source-line-no">438</span><span id="line-438"></span>
-<span class="source-line-no">439</span><span id="line-439">    /**</span>
-<span class="source-line-no">440</span><span id="line-440">     *  Reverse comparison.</span>
-<span class="source-line-no">441</span><span id="line-441">     */</span>
-<span class="source-line-no">442</span><span id="line-442">    private static class PageDateComparator implements Comparator&lt; Page &gt; {</span>
-<span class="source-line-no">443</span><span id="line-443"></span>
-<span class="source-line-no">444</span><span id="line-444">        /**{@inheritDoc}*/</span>
-<span class="source-line-no">445</span><span id="line-445">        @Override</span>
-<span class="source-line-no">446</span><span id="line-446">        public int compare( final Page page1, final Page page2 ) {</span>
-<span class="source-line-no">447</span><span id="line-447">            if( page1 == null || page2 == null ) {</span>
-<span class="source-line-no">448</span><span id="line-448">                return 0;</span>
-<span class="source-line-no">449</span><span id="line-449">            }</span>
-<span class="source-line-no">450</span><span id="line-450">            return page2.getLastModified().compareTo( page1.getLastModified() );</span>
-<span class="source-line-no">451</span><span id="line-451">        }</span>
-<span class="source-line-no">452</span><span id="line-452"></span>
-<span class="source-line-no">453</span><span id="line-453">    }</span>
-<span class="source-line-no">454</span><span id="line-454"></span>
-<span class="source-line-no">455</span><span id="line-455">    /**</span>
-<span class="source-line-no">456</span><span id="line-456">     *  Mark us as being a real weblog.</span>
-<span class="source-line-no">457</span><span id="line-457">     *</span>
-<span class="source-line-no">458</span><span id="line-458">     *  {@inheritDoc}</span>
-<span class="source-line-no">459</span><span id="line-459">     */</span>
-<span class="source-line-no">460</span><span id="line-460">    @Override</span>
-<span class="source-line-no">461</span><span id="line-461">    public void executeParser( final PluginElement element, final Context context, final Map&lt; String, String &gt; params ) {</span>
-<span class="source-line-no">462</span><span id="line-462">        context.getPage().setAttribute( ATTR_ISWEBLOG, "true" );</span>
-<span class="source-line-no">463</span><span id="line-463">    }</span>
-<span class="source-line-no">464</span><span id="line-464"></span>
-<span class="source-line-no">465</span><span id="line-465">}</span>
+<span class="source-line-no">315</span><span id="line-315">        entryCtx.setRealPage( entry );</span>
+<span class="source-line-no">316</span><span id="line-316"></span>
+<span class="source-line-no">317</span><span id="line-317">        String html = engine.getManager( RenderingManager.class ).getHTML( entryCtx, engine.getManager( PageManager.class ).getPage( entry.getName() ) );</span>
+<span class="source-line-no">318</span><span id="line-318"></span>
+<span class="source-line-no">319</span><span id="line-319">        // Extract the first h1/h2/h3 as title, and replace with null</span>
+<span class="source-line-no">320</span><span id="line-320">        buffer.append("&lt;div class=\"weblogentrytitle\"&gt;\n");</span>
+<span class="source-line-no">321</span><span id="line-321">        final Matcher matcher = HEADINGPATTERN.matcher( html );</span>
+<span class="source-line-no">322</span><span id="line-322">        if ( matcher.find() ) {</span>
+<span class="source-line-no">323</span><span id="line-323">            final String title = matcher.group(2);</span>
+<span class="source-line-no">324</span><span id="line-324">            html = matcher.replaceFirst("");</span>
+<span class="source-line-no">325</span><span id="line-325">            buffer.append( title );</span>
+<span class="source-line-no">326</span><span id="line-326">        } else {</span>
+<span class="source-line-no">327</span><span id="line-327">            buffer.append( entry.getName() );</span>
+<span class="source-line-no">328</span><span id="line-328">        }</span>
+<span class="source-line-no">329</span><span id="line-329">        buffer.append("&lt;/div&gt;\n");</span>
+<span class="source-line-no">330</span><span id="line-330">        buffer.append("&lt;div class=\"weblogentrybody\"&gt;\n");</span>
+<span class="source-line-no">331</span><span id="line-331"></span>
+<span class="source-line-no">332</span><span id="line-332">        final int preview = TextUtil.parseIntParameter(params.get(PARAM_PREVIEW), 0);</span>
+<span class="source-line-no">333</span><span id="line-333">        if (preview &gt; 0) {</span>
+<span class="source-line-no">334</span><span id="line-334">            //</span>
+<span class="source-line-no">335</span><span id="line-335">            // We start with the first 'preview' number of characters from the text,</span>
+<span class="source-line-no">336</span><span id="line-336">            // and then add characters to it until we get to a linebreak.</span>
+<span class="source-line-no">337</span><span id="line-337">            // The idea is that cutting off at a linebreak is less likely</span>
+<span class="source-line-no">338</span><span id="line-338">            // to disturb the HTML and leave us with garbled output.</span>
+<span class="source-line-no">339</span><span id="line-339">            //</span>
+<span class="source-line-no">340</span><span id="line-340">            boolean hasBeenCutOff = false;</span>
+<span class="source-line-no">341</span><span id="line-341">            int cutoff = Math.min(preview, html.length());</span>
+<span class="source-line-no">342</span><span id="line-342">            while (cutoff &lt; html.length()) {</span>
+<span class="source-line-no">343</span><span id="line-343">                if (html.charAt(cutoff) == '\r' || html.charAt(cutoff) == '\n') {</span>
+<span class="source-line-no">344</span><span id="line-344">                    hasBeenCutOff = true;</span>
+<span class="source-line-no">345</span><span id="line-345">                    break;</span>
+<span class="source-line-no">346</span><span id="line-346">                }</span>
+<span class="source-line-no">347</span><span id="line-347">                cutoff++;</span>
+<span class="source-line-no">348</span><span id="line-348">            }</span>
+<span class="source-line-no">349</span><span id="line-349">            buffer.append( html, 0, cutoff );</span>
+<span class="source-line-no">350</span><span id="line-350">            if (hasBeenCutOff) {</span>
+<span class="source-line-no">351</span><span id="line-351">                buffer.append( " &lt;a href=\"" ).append( entryCtx.getURL( ContextEnum.PAGE_VIEW.getRequestContext(), entry.getName() ) ).append( "\"&gt;" ).append( rb.getString( "weblogentryplugin.more" ) ).append( "&lt;/a&gt;\n" );</span>
+<span class="source-line-no">352</span><span id="line-352">            }</span>
+<span class="source-line-no">353</span><span id="line-353">        } else {</span>
+<span class="source-line-no">354</span><span id="line-354">            buffer.append(html);</span>
+<span class="source-line-no">355</span><span id="line-355">        }</span>
+<span class="source-line-no">356</span><span id="line-356">        buffer.append("&lt;/div&gt;\n");</span>
+<span class="source-line-no">357</span><span id="line-357"></span>
+<span class="source-line-no">358</span><span id="line-358">        //</span>
+<span class="source-line-no">359</span><span id="line-359">        //  Append footer</span>
+<span class="source-line-no">360</span><span id="line-360">        //</span>
+<span class="source-line-no">361</span><span id="line-361">        buffer.append("&lt;div class=\"weblogentryfooter\"&gt;\n");</span>
+<span class="source-line-no">362</span><span id="line-362"></span>
+<span class="source-line-no">363</span><span id="line-363">        String author = entry.getAuthor();</span>
+<span class="source-line-no">364</span><span id="line-364"></span>
+<span class="source-line-no">365</span><span id="line-365">        if( author != null ) {</span>
+<span class="source-line-no">366</span><span id="line-366">            if( engine.getManager( PageManager.class ).wikiPageExists(author) ) {</span>
+<span class="source-line-no">367</span><span id="line-367">                author = "&lt;a href=\""+entryCtx.getURL( ContextEnum.PAGE_VIEW.getRequestContext(), author )+"\"&gt;"+engine.getManager( RenderingManager.class ).beautifyTitle(author)+"&lt;/a&gt;";</span>
+<span class="source-line-no">368</span><span id="line-368">            }</span>
+<span class="source-line-no">369</span><span id="line-369">        } else {</span>
+<span class="source-line-no">370</span><span id="line-370">            author = "AnonymousCoward";</span>
+<span class="source-line-no">371</span><span id="line-371">        }</span>
+<span class="source-line-no">372</span><span id="line-372"></span>
+<span class="source-line-no">373</span><span id="line-373">        buffer.append( MessageFormat.format( rb.getString( "weblogentryplugin.postedby" ), author ) );</span>
+<span class="source-line-no">374</span><span id="line-374">        buffer.append( "&lt;a href=\"" ).append( entryCtx.getURL( ContextEnum.PAGE_VIEW.getRequestContext(), entry.getName() ) ).append( "\"&gt;" ).append( rb.getString( "weblogentryplugin.permalink" ) ).append( "&lt;/a&gt;" );</span>
+<span class="source-line-no">375</span><span id="line-375">        final String commentPageName = TextUtil.replaceString( entry.getName(), "blogentry", "comments" );</span>
+<span class="source-line-no">376</span><span id="line-376"></span>
+<span class="source-line-no">377</span><span id="line-377">        if( hasComments ) {</span>
+<span class="source-line-no">378</span><span id="line-378">            final int numComments = guessNumberOfComments( engine, commentPageName );</span>
+<span class="source-line-no">379</span><span id="line-379"></span>
+<span class="source-line-no">380</span><span id="line-380">            //</span>
+<span class="source-line-no">381</span><span id="line-381">            //  We add the number of comments to the URL so that the user's browsers would realize that the page has changed.</span>
+<span class="source-line-no">382</span><span id="line-382">            //</span>
+<span class="source-line-no">383</span><span id="line-383">            buffer.append( "&amp;nbsp;&amp;nbsp;" );</span>
+<span class="source-line-no">384</span><span id="line-384"></span>
+<span class="source-line-no">385</span><span id="line-385">            final String addcomment = rb.getString("weblogentryplugin.addcomment");</span>
+<span class="source-line-no">386</span><span id="line-386"></span>
+<span class="source-line-no">387</span><span id="line-387">            buffer.append( "&lt;a href=\"" ).append( entryCtx.getURL( ContextEnum.PAGE_COMMENT.getRequestContext(), commentPageName, "nc=" + numComments ) ).append( "\"&gt;" ).append( MessageFormat.format( addcomment, numComments ) ).append( "&lt;/a&gt;" );</span>
+<span class="source-line-no">388</span><span id="line-388">        }</span>
+<span class="source-line-no">389</span><span id="line-389"></span>
+<span class="source-line-no">390</span><span id="line-390">        buffer.append("&lt;/div&gt;\n");</span>
+<span class="source-line-no">391</span><span id="line-391"></span>
+<span class="source-line-no">392</span><span id="line-392">        //  Done, close</span>
+<span class="source-line-no">393</span><span id="line-393">        buffer.append("&lt;/div&gt;\n");</span>
+<span class="source-line-no">394</span><span id="line-394">    }</span>
+<span class="source-line-no">395</span><span id="line-395"></span>
+<span class="source-line-no">396</span><span id="line-396">    private int guessNumberOfComments( final Engine engine, final String commentpage ) {</span>
+<span class="source-line-no">397</span><span id="line-397">        final String pagedata = engine.getManager( PageManager.class ).getPureText( commentpage, WikiProvider.LATEST_VERSION );</span>
+<span class="source-line-no">398</span><span id="line-398">        if( pagedata == null || pagedata.trim().isEmpty() ) {</span>
+<span class="source-line-no">399</span><span id="line-399">            return 0;</span>
+<span class="source-line-no">400</span><span id="line-400">        }</span>
+<span class="source-line-no">401</span><span id="line-401"></span>
+<span class="source-line-no">402</span><span id="line-402">        return TextUtil.countSections( pagedata );</span>
+<span class="source-line-no">403</span><span id="line-403">    }</span>
+<span class="source-line-no">404</span><span id="line-404"></span>
+<span class="source-line-no">405</span><span id="line-405">    /**</span>
+<span class="source-line-no">406</span><span id="line-406">     *  Attempts to locate all pages that correspond to the</span>
+<span class="source-line-no">407</span><span id="line-407">     *  blog entry pattern.  Will only consider the days on the dates; not the hours and minutes.</span>
+<span class="source-line-no">408</span><span id="line-408">     *</span>
+<span class="source-line-no">409</span><span id="line-409">     *  @param engine Engine which is used to get the pages</span>
+<span class="source-line-no">410</span><span id="line-410">     *  @param baseName The basename (e.g. "Main" if you want "Main_blogentry_xxxx")</span>
+<span class="source-line-no">411</span><span id="line-411">     *  @param start The date which is the first to be considered</span>
+<span class="source-line-no">412</span><span id="line-412">     *  @param end   The end date which is the last to be considered</span>
+<span class="source-line-no">413</span><span id="line-413">     *  @return a list of pages with their FIRST revisions.</span>
+<span class="source-line-no">414</span><span id="line-414">     */</span>
+<span class="source-line-no">415</span><span id="line-415">    public List&lt; Page &gt; findBlogEntries( final Engine engine, String baseName, final Date start, final Date end ) {</span>
+<span class="source-line-no">416</span><span id="line-416">        final PageManager mgr = engine.getManager( PageManager.class );</span>
+<span class="source-line-no">417</span><span id="line-417">        final Set&lt; String &gt; allPages = engine.getManager( ReferenceManager.class ).findCreated();</span>
+<span class="source-line-no">418</span><span id="line-418">        final ArrayList&lt; Page &gt; result = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">419</span><span id="line-419"></span>
+<span class="source-line-no">420</span><span id="line-420">        baseName = makeEntryPage( baseName );</span>
+<span class="source-line-no">421</span><span id="line-421"></span>
+<span class="source-line-no">422</span><span id="line-422">        for( final String pageName : allPages ) {</span>
+<span class="source-line-no">423</span><span id="line-423">            if( pageName.startsWith( baseName ) ) {</span>
+<span class="source-line-no">424</span><span id="line-424">                try {</span>
+<span class="source-line-no">425</span><span id="line-425">                    final Page firstVersion = mgr.getPageInfo( pageName, 1 );</span>
+<span class="source-line-no">426</span><span id="line-426">                    final Date d = firstVersion.getLastModified();</span>
+<span class="source-line-no">427</span><span id="line-427"></span>
+<span class="source-line-no">428</span><span id="line-428">                    if( d.after( start ) &amp;&amp; d.before( end ) ) {</span>
+<span class="source-line-no">429</span><span id="line-429">                        result.add( firstVersion );</span>
+<span class="source-line-no">430</span><span id="line-430">                    }</span>
+<span class="source-line-no">431</span><span id="line-431">                } catch( final Exception e ) {</span>
+<span class="source-line-no">432</span><span id="line-432">                    LOG.debug( "Page name :" + pageName + " was suspected as a blog entry but it isn't because of parsing errors", e );</span>
+<span class="source-line-no">433</span><span id="line-433">                }</span>
+<span class="source-line-no">434</span><span id="line-434">            }</span>
+<span class="source-line-no">435</span><span id="line-435">        }</span>
+<span class="source-line-no">436</span><span id="line-436"></span>
+<span class="source-line-no">437</span><span id="line-437">        return result;</span>
+<span class="source-line-no">438</span><span id="line-438">    }</span>
+<span class="source-line-no">439</span><span id="line-439"></span>
+<span class="source-line-no">440</span><span id="line-440">    /**</span>
+<span class="source-line-no">441</span><span id="line-441">     *  Reverse comparison.</span>
+<span class="source-line-no">442</span><span id="line-442">     */</span>
+<span class="source-line-no">443</span><span id="line-443">    private static class PageDateComparator implements Comparator&lt; Page &gt; {</span>
+<span class="source-line-no">444</span><span id="line-444"></span>
+<span class="source-line-no">445</span><span id="line-445">        /**{@inheritDoc}*/</span>
+<span class="source-line-no">446</span><span id="line-446">        @Override</span>
+<span class="source-line-no">447</span><span id="line-447">        public int compare( final Page page1, final Page page2 ) {</span>
+<span class="source-line-no">448</span><span id="line-448">            if( page1 == null || page2 == null ) {</span>
+<span class="source-line-no">449</span><span id="line-449">                return 0;</span>
+<span class="source-line-no">450</span><span id="line-450">            }</span>
+<span class="source-line-no">451</span><span id="line-451">            return page2.getLastModified().compareTo( page1.getLastModified() );</span>
+<span class="source-line-no">452</span><span id="line-452">        }</span>
+<span class="source-line-no">453</span><span id="line-453"></span>
+<span class="source-line-no">454</span><span id="line-454">    }</span>
+<span class="source-line-no">455</span><span id="line-455"></span>
+<span class="source-line-no">456</span><span id="line-456">    /**</span>
+<span class="source-line-no">457</span><span id="line-457">     *  Mark us as being a real weblog.</span>
+<span class="source-line-no">458</span><span id="line-458">     *</span>
+<span class="source-line-no">459</span><span id="line-459">     *  {@inheritDoc}</span>
+<span class="source-line-no">460</span><span id="line-460">     */</span>
+<span class="source-line-no">461</span><span id="line-461">    @Override</span>
+<span class="source-line-no">462</span><span id="line-462">    public void executeParser( final PluginElement element, final Context context, final Map&lt; String, String &gt; params ) {</span>
+<span class="source-line-no">463</span><span id="line-463">        context.getPage().setAttribute( ATTR_ISWEBLOG, "true" );</span>
+<span class="source-line-no">464</span><span id="line-464">    }</span>
+<span class="source-line-no">465</span><span id="line-465"></span>
+<span class="source-line-no">466</span><span id="line-466">}</span>
 
 
 

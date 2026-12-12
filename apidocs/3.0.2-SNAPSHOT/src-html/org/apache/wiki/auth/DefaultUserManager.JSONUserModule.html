@@ -235,416 +235,433 @@
 <span class="source-line-no">222</span><span id="line-222">        return getUserDatabase().findByWikiName( user.getName() );</span>
 <span class="source-line-no">223</span><span id="line-223">    }</span>
 <span class="source-line-no">224</span><span id="line-224"></span>
-<span class="source-line-no">225</span><span id="line-225">    /** {@inheritDoc} */</span>
-<span class="source-line-no">226</span><span id="line-226">    @Override</span>
-<span class="source-line-no">227</span><span id="line-227">    public void setUserProfile( final Context context, final UserProfile profile ) throws DuplicateUserException, WikiException {</span>
-<span class="source-line-no">228</span><span id="line-228">        final Session session = context.getWikiSession();</span>
-<span class="source-line-no">229</span><span id="line-229">        // Verify user is allowed to save profile!</span>
-<span class="source-line-no">230</span><span id="line-230">        final Permission p = new WikiPermission( m_engine.getApplicationName(), WikiPermission.EDIT_PROFILE_ACTION );</span>
-<span class="source-line-no">231</span><span id="line-231">        if ( !m_engine.getManager( AuthorizationManager.class ).checkPermission( session, p ) ) {</span>
-<span class="source-line-no">232</span><span id="line-232">            throw new WikiSecurityException( "You are not allowed to save wiki profiles." );</span>
-<span class="source-line-no">233</span><span id="line-233">        }</span>
-<span class="source-line-no">234</span><span id="line-234"></span>
-<span class="source-line-no">235</span><span id="line-235">        // Check if profile is new, and see if container allows creation</span>
-<span class="source-line-no">236</span><span id="line-236">        final boolean newProfile = profile.isNew();</span>
-<span class="source-line-no">237</span><span id="line-237"></span>
-<span class="source-line-no">238</span><span id="line-238">        // Check if another user profile already has the fullname or loginname</span>
-<span class="source-line-no">239</span><span id="line-239">        final UserProfile oldProfile = getUserProfile( session );</span>
-<span class="source-line-no">240</span><span id="line-240">        final boolean nameChanged = ( oldProfile != null &amp;&amp; oldProfile.getFullname() != null ) &amp;&amp;</span>
-<span class="source-line-no">241</span><span id="line-241">                                    !( oldProfile.getFullname().equals( profile.getFullname() ) &amp;&amp;</span>
-<span class="source-line-no">242</span><span id="line-242">                                    oldProfile.getLoginName().equals( profile.getLoginName() ) );</span>
-<span class="source-line-no">243</span><span id="line-243">        UserProfile otherProfile;</span>
-<span class="source-line-no">244</span><span id="line-244">        try {</span>
-<span class="source-line-no">245</span><span id="line-245">            otherProfile = getUserDatabase().findByLoginName( profile.getLoginName() );</span>
-<span class="source-line-no">246</span><span id="line-246">            if( otherProfile != null &amp;&amp; !otherProfile.equals( oldProfile ) ) {</span>
-<span class="source-line-no">247</span><span id="line-247">                throw new DuplicateUserException( "security.error.login.taken", profile.getLoginName() );</span>
-<span class="source-line-no">248</span><span id="line-248">            }</span>
-<span class="source-line-no">249</span><span id="line-249">        } catch (final NoSuchPrincipalException e) {</span>
-<span class="source-line-no">250</span><span id="line-250">            LOG.debug(e.getMessage(), e);</span>
-<span class="source-line-no">251</span><span id="line-251">        }</span>
+<span class="source-line-no">225</span><span id="line-225">    /**</span>
+<span class="source-line-no">226</span><span id="line-226">     * Two profiles are the same account only if their UIDs match. {@link UserProfile#equals(Object)} compares the</span>
+<span class="source-line-no">227</span><span id="line-227">     * editable display fields instead, so two distinct accounts with the same name and email are indistinguishable to it.</span>
+<span class="source-line-no">228</span><span id="line-228">     */</span>
+<span class="source-line-no">229</span><span id="line-229">    private static boolean isSameAccount( final UserProfile stored, final UserProfile current ) {</span>
+<span class="source-line-no">230</span><span id="line-230">        return current != null &amp;&amp; current.getUid() != null &amp;&amp; current.getUid().equals( stored.getUid() );</span>
+<span class="source-line-no">231</span><span id="line-231">    }</span>
+<span class="source-line-no">232</span><span id="line-232"></span>
+<span class="source-line-no">233</span><span id="line-233">    /** {@inheritDoc} */</span>
+<span class="source-line-no">234</span><span id="line-234">    @Override</span>
+<span class="source-line-no">235</span><span id="line-235">    public void setUserProfile( final Context context, final UserProfile profile ) throws DuplicateUserException, WikiException {</span>
+<span class="source-line-no">236</span><span id="line-236">        final Session session = context.getWikiSession();</span>
+<span class="source-line-no">237</span><span id="line-237">        // Verify user is allowed to save profile!</span>
+<span class="source-line-no">238</span><span id="line-238">        final Permission p = new WikiPermission( m_engine.getApplicationName(), WikiPermission.EDIT_PROFILE_ACTION );</span>
+<span class="source-line-no">239</span><span id="line-239">        if ( !m_engine.getManager( AuthorizationManager.class ).checkPermission( session, p ) ) {</span>
+<span class="source-line-no">240</span><span id="line-240">            throw new WikiSecurityException( "You are not allowed to save wiki profiles." );</span>
+<span class="source-line-no">241</span><span id="line-241">        }</span>
+<span class="source-line-no">242</span><span id="line-242"></span>
+<span class="source-line-no">243</span><span id="line-243">        // Check if profile is new, and see if container allows creation</span>
+<span class="source-line-no">244</span><span id="line-244">        final boolean newProfile = profile.isNew();</span>
+<span class="source-line-no">245</span><span id="line-245"></span>
+<span class="source-line-no">246</span><span id="line-246">        // Check if another user profile already has the fullname or loginname</span>
+<span class="source-line-no">247</span><span id="line-247">        final UserProfile oldProfile = getUserProfile( session );</span>
+<span class="source-line-no">248</span><span id="line-248">        final boolean nameChanged = ( oldProfile != null &amp;&amp; oldProfile.getFullname() != null ) &amp;&amp;</span>
+<span class="source-line-no">249</span><span id="line-249">                                    !( oldProfile.getFullname().equals( profile.getFullname() ) &amp;&amp;</span>
+<span class="source-line-no">250</span><span id="line-250">                                    oldProfile.getLoginName().equals( profile.getLoginName() ) );</span>
+<span class="source-line-no">251</span><span id="line-251">        UserProfile otherProfile;</span>
 <span class="source-line-no">252</span><span id="line-252">        try {</span>
-<span class="source-line-no">253</span><span id="line-253">            otherProfile = getUserDatabase().findByFullName( profile.getFullname() );</span>
-<span class="source-line-no">254</span><span id="line-254">            if( otherProfile != null &amp;&amp; !otherProfile.equals( oldProfile ) ) {</span>
-<span class="source-line-no">255</span><span id="line-255">                throw new DuplicateUserException( "security.error.fullname.taken", profile.getFullname() );</span>
+<span class="source-line-no">253</span><span id="line-253">            otherProfile = getUserDatabase().findByLoginName( profile.getLoginName() );</span>
+<span class="source-line-no">254</span><span id="line-254">            if( otherProfile != null &amp;&amp; !isSameAccount( otherProfile, oldProfile ) ) {</span>
+<span class="source-line-no">255</span><span id="line-255">                throw new DuplicateUserException( "security.error.login.taken", profile.getLoginName() );</span>
 <span class="source-line-no">256</span><span id="line-256">            }</span>
-<span class="source-line-no">257</span><span id="line-257">        } catch( final NoSuchPrincipalException e ) {</span>
+<span class="source-line-no">257</span><span id="line-257">        } catch (final NoSuchPrincipalException e) {</span>
 <span class="source-line-no">258</span><span id="line-258">            LOG.debug(e.getMessage(), e);</span>
 <span class="source-line-no">259</span><span id="line-259">        }</span>
-<span class="source-line-no">260</span><span id="line-260"></span>
-<span class="source-line-no">261</span><span id="line-261">        // For new accounts, create approval workflow for user profile save.</span>
-<span class="source-line-no">262</span><span id="line-262">        if( newProfile &amp;&amp; oldProfile != null &amp;&amp; oldProfile.isNew() ) {</span>
-<span class="source-line-no">263</span><span id="line-263">            startUserProfileCreationWorkflow( context, profile );</span>
-<span class="source-line-no">264</span><span id="line-264"></span>
-<span class="source-line-no">265</span><span id="line-265">            // If the profile doesn't need approval, then just log the user in</span>
-<span class="source-line-no">266</span><span id="line-266"></span>
-<span class="source-line-no">267</span><span id="line-267">            try {</span>
-<span class="source-line-no">268</span><span id="line-268">                final AuthenticationManager mgr = m_engine.getManager( AuthenticationManager.class );</span>
-<span class="source-line-no">269</span><span id="line-269">                if( !mgr.isContainerAuthenticated() ) {</span>
-<span class="source-line-no">270</span><span id="line-270">                    mgr.login( session, context.getHttpRequest(), profile.getLoginName(), profile.getPassword() );</span>
-<span class="source-line-no">271</span><span id="line-271">                }</span>
-<span class="source-line-no">272</span><span id="line-272">            } catch( final WikiException e ) {</span>
-<span class="source-line-no">273</span><span id="line-273">                throw new WikiSecurityException( e.getMessage(), e );</span>
-<span class="source-line-no">274</span><span id="line-274">            }</span>
-<span class="source-line-no">275</span><span id="line-275"></span>
-<span class="source-line-no">276</span><span id="line-276">            // Alert all listeners that the profile changed...</span>
-<span class="source-line-no">277</span><span id="line-277">            // ...this will cause credentials to be reloaded in the wiki session</span>
-<span class="source-line-no">278</span><span id="line-278">            fireEvent( WikiSecurityEvent.PROFILE_SAVE, session, profile );</span>
-<span class="source-line-no">279</span><span id="line-279">        } else { // For existing accounts, just save the profile</span>
-<span class="source-line-no">280</span><span id="line-280">            // If login name changed, rename it first</span>
-<span class="source-line-no">281</span><span id="line-281">            if( nameChanged &amp;&amp; !oldProfile.getLoginName().equals( profile.getLoginName() ) ) {</span>
-<span class="source-line-no">282</span><span id="line-282">                getUserDatabase().rename( oldProfile.getLoginName(), profile.getLoginName() );</span>
-<span class="source-line-no">283</span><span id="line-283">            }</span>
-<span class="source-line-no">284</span><span id="line-284"></span>
-<span class="source-line-no">285</span><span id="line-285">            // Now, save the profile (userdatabase will take care of timestamps for us)</span>
-<span class="source-line-no">286</span><span id="line-286">            getUserDatabase().save( profile );</span>
-<span class="source-line-no">287</span><span id="line-287"></span>
-<span class="source-line-no">288</span><span id="line-288">            if( nameChanged ) {</span>
-<span class="source-line-no">289</span><span id="line-289">                // Fire an event if the login name or full name changed</span>
-<span class="source-line-no">290</span><span id="line-290">                final UserProfile[] profiles = new UserProfile[] { oldProfile, profile };</span>
-<span class="source-line-no">291</span><span id="line-291">                fireEvent( WikiSecurityEvent.PROFILE_NAME_CHANGED, session, profiles );</span>
-<span class="source-line-no">292</span><span id="line-292">            } else {</span>
-<span class="source-line-no">293</span><span id="line-293">                // Fire an event that says we have new a new profile (new principals)</span>
-<span class="source-line-no">294</span><span id="line-294">                fireEvent( WikiSecurityEvent.PROFILE_SAVE, session, profile );</span>
-<span class="source-line-no">295</span><span id="line-295">            }</span>
-<span class="source-line-no">296</span><span id="line-296">        }</span>
-<span class="source-line-no">297</span><span id="line-297">        m_profiles.put( session, profile );</span>
-<span class="source-line-no">298</span><span id="line-298">    }</span>
-<span class="source-line-no">299</span><span id="line-299"></span>
-<span class="source-line-no">300</span><span id="line-300">    /** {@inheritDoc} */</span>
-<span class="source-line-no">301</span><span id="line-301">    @Override</span>
-<span class="source-line-no">302</span><span id="line-302">    public void startUserProfileCreationWorkflow( final Context context, final UserProfile profile ) throws WikiException {</span>
-<span class="source-line-no">303</span><span id="line-303">        final WorkflowBuilder builder = WorkflowBuilder.getBuilder( m_engine );</span>
-<span class="source-line-no">304</span><span id="line-304">        final Principal submitter = context.getWikiSession().getUserPrincipal();</span>
-<span class="source-line-no">305</span><span id="line-305">        final Step completionTask = m_engine.getManager( TasksManager.class ).buildSaveUserProfileTask( context.getWikiSession().getLocale() );</span>
-<span class="source-line-no">306</span><span id="line-306"></span>
-<span class="source-line-no">307</span><span id="line-307">        // Add user profile attribute as Facts for the approver (if required)</span>
-<span class="source-line-no">308</span><span id="line-308">        final boolean hasEmail = profile.getEmail() != null;</span>
-<span class="source-line-no">309</span><span id="line-309">        final Fact[] facts = new Fact[ hasEmail ? 4 : 3 ];</span>
-<span class="source-line-no">310</span><span id="line-310">        facts[ 0 ] = new Fact( WorkflowManager.WF_UP_CREATE_SAVE_FACT_PREFS_FULL_NAME, profile.getFullname() );</span>
-<span class="source-line-no">311</span><span id="line-311">        facts[ 1 ] = new Fact( WorkflowManager.WF_UP_CREATE_SAVE_FACT_PREFS_LOGIN_NAME, profile.getLoginName() );</span>
-<span class="source-line-no">312</span><span id="line-312">        facts[ 2 ] = new Fact( WorkflowManager.WF_UP_CREATE_SAVE_FACT_SUBMITTER, submitter.getName() );</span>
-<span class="source-line-no">313</span><span id="line-313">        if ( hasEmail ) {</span>
-<span class="source-line-no">314</span><span id="line-314">            facts[ 3 ] = new Fact( WorkflowManager.WF_UP_CREATE_SAVE_FACT_PREFS_EMAIL, profile.getEmail() );</span>
-<span class="source-line-no">315</span><span id="line-315">        }</span>
-<span class="source-line-no">316</span><span id="line-316">        final Workflow workflow = builder.buildApprovalWorkflow( submitter,</span>
-<span class="source-line-no">317</span><span id="line-317">                                                                 WorkflowManager.WF_UP_CREATE_SAVE_APPROVER,</span>
-<span class="source-line-no">318</span><span id="line-318">                                                                 null,</span>
-<span class="source-line-no">319</span><span id="line-319">                                                                 WorkflowManager.WF_UP_CREATE_SAVE_DECISION_MESSAGE_KEY,</span>
-<span class="source-line-no">320</span><span id="line-320">                                                                 facts,</span>
-<span class="source-line-no">321</span><span id="line-321">                                                                 completionTask,</span>
-<span class="source-line-no">322</span><span id="line-322">                                                                 null );</span>
-<span class="source-line-no">323</span><span id="line-323"></span>
-<span class="source-line-no">324</span><span id="line-324">        workflow.setAttribute( WorkflowManager.WF_UP_CREATE_SAVE_ATTR_SAVED_PROFILE, profile );</span>
-<span class="source-line-no">325</span><span id="line-325">        workflow.start( context );</span>
-<span class="source-line-no">326</span><span id="line-326"></span>
-<span class="source-line-no">327</span><span id="line-327">        final boolean approvalRequired = workflow.getCurrentStep() instanceof Decision;</span>
-<span class="source-line-no">328</span><span id="line-328"></span>
-<span class="source-line-no">329</span><span id="line-329">        // If the profile requires approval, redirect user to message page</span>
-<span class="source-line-no">330</span><span id="line-330">        if ( approvalRequired ) {</span>
-<span class="source-line-no">331</span><span id="line-331">            throw new DecisionRequiredException( "This profile must be approved before it becomes active" );</span>
-<span class="source-line-no">332</span><span id="line-332">        }</span>
-<span class="source-line-no">333</span><span id="line-333">    }</span>
+<span class="source-line-no">260</span><span id="line-260">        try {</span>
+<span class="source-line-no">261</span><span id="line-261">            otherProfile = getUserDatabase().findByFullName( profile.getFullname() );</span>
+<span class="source-line-no">262</span><span id="line-262">            if( otherProfile != null &amp;&amp; !isSameAccount( otherProfile, oldProfile ) ) {</span>
+<span class="source-line-no">263</span><span id="line-263">                throw new DuplicateUserException( "security.error.fullname.taken", profile.getFullname() );</span>
+<span class="source-line-no">264</span><span id="line-264">            }</span>
+<span class="source-line-no">265</span><span id="line-265">        } catch( final NoSuchPrincipalException e ) {</span>
+<span class="source-line-no">266</span><span id="line-266">            LOG.debug(e.getMessage(), e);</span>
+<span class="source-line-no">267</span><span id="line-267">        }</span>
+<span class="source-line-no">268</span><span id="line-268"></span>
+<span class="source-line-no">269</span><span id="line-269">        // For new accounts, create approval workflow for user profile save.</span>
+<span class="source-line-no">270</span><span id="line-270">        if( newProfile &amp;&amp; oldProfile != null &amp;&amp; oldProfile.isNew() ) {</span>
+<span class="source-line-no">271</span><span id="line-271">            startUserProfileCreationWorkflow( context, profile );</span>
+<span class="source-line-no">272</span><span id="line-272"></span>
+<span class="source-line-no">273</span><span id="line-273">            // If the profile doesn't need approval, then just log the user in</span>
+<span class="source-line-no">274</span><span id="line-274"></span>
+<span class="source-line-no">275</span><span id="line-275">            try {</span>
+<span class="source-line-no">276</span><span id="line-276">                final AuthenticationManager mgr = m_engine.getManager( AuthenticationManager.class );</span>
+<span class="source-line-no">277</span><span id="line-277">                if( !mgr.isContainerAuthenticated() ) {</span>
+<span class="source-line-no">278</span><span id="line-278">                    mgr.login( session, context.getHttpRequest(), profile.getLoginName(), profile.getPassword() );</span>
+<span class="source-line-no">279</span><span id="line-279">                }</span>
+<span class="source-line-no">280</span><span id="line-280">            } catch( final WikiException e ) {</span>
+<span class="source-line-no">281</span><span id="line-281">                throw new WikiSecurityException( e.getMessage(), e );</span>
+<span class="source-line-no">282</span><span id="line-282">            }</span>
+<span class="source-line-no">283</span><span id="line-283"></span>
+<span class="source-line-no">284</span><span id="line-284">            // Alert all listeners that the profile changed...</span>
+<span class="source-line-no">285</span><span id="line-285">            // ...this will cause credentials to be reloaded in the wiki session</span>
+<span class="source-line-no">286</span><span id="line-286">            fireEvent( WikiSecurityEvent.PROFILE_SAVE, session, profile );</span>
+<span class="source-line-no">287</span><span id="line-287">        } else { // For existing accounts, just save the profile</span>
+<span class="source-line-no">288</span><span id="line-288">            // If login name changed, rename it first</span>
+<span class="source-line-no">289</span><span id="line-289">            if( nameChanged &amp;&amp; !oldProfile.getLoginName().equals( profile.getLoginName() ) ) {</span>
+<span class="source-line-no">290</span><span id="line-290">                getUserDatabase().rename( oldProfile.getLoginName(), profile.getLoginName() );</span>
+<span class="source-line-no">291</span><span id="line-291">            }</span>
+<span class="source-line-no">292</span><span id="line-292"></span>
+<span class="source-line-no">293</span><span id="line-293">            // Now, save the profile (userdatabase will take care of timestamps for us)</span>
+<span class="source-line-no">294</span><span id="line-294">            getUserDatabase().save( profile );</span>
+<span class="source-line-no">295</span><span id="line-295"></span>
+<span class="source-line-no">296</span><span id="line-296">            if( nameChanged ) {</span>
+<span class="source-line-no">297</span><span id="line-297">                // Fire an event if the login name or full name changed</span>
+<span class="source-line-no">298</span><span id="line-298">                final UserProfile[] profiles = new UserProfile[] { oldProfile, profile };</span>
+<span class="source-line-no">299</span><span id="line-299">                fireEvent( WikiSecurityEvent.PROFILE_NAME_CHANGED, session, profiles );</span>
+<span class="source-line-no">300</span><span id="line-300">            } else {</span>
+<span class="source-line-no">301</span><span id="line-301">                // Fire an event that says we have new a new profile (new principals)</span>
+<span class="source-line-no">302</span><span id="line-302">                fireEvent( WikiSecurityEvent.PROFILE_SAVE, session, profile );</span>
+<span class="source-line-no">303</span><span id="line-303">            }</span>
+<span class="source-line-no">304</span><span id="line-304">        }</span>
+<span class="source-line-no">305</span><span id="line-305">        m_profiles.put( session, profile );</span>
+<span class="source-line-no">306</span><span id="line-306">    }</span>
+<span class="source-line-no">307</span><span id="line-307"></span>
+<span class="source-line-no">308</span><span id="line-308">    /** {@inheritDoc} */</span>
+<span class="source-line-no">309</span><span id="line-309">    @Override</span>
+<span class="source-line-no">310</span><span id="line-310">    public void startUserProfileCreationWorkflow( final Context context, final UserProfile profile ) throws WikiException {</span>
+<span class="source-line-no">311</span><span id="line-311">        final WorkflowBuilder builder = WorkflowBuilder.getBuilder( m_engine );</span>
+<span class="source-line-no">312</span><span id="line-312">        final Principal submitter = context.getWikiSession().getUserPrincipal();</span>
+<span class="source-line-no">313</span><span id="line-313">        final Step completionTask = m_engine.getManager( TasksManager.class ).buildSaveUserProfileTask( context.getWikiSession().getLocale() );</span>
+<span class="source-line-no">314</span><span id="line-314"></span>
+<span class="source-line-no">315</span><span id="line-315">        // Add user profile attribute as Facts for the approver (if required)</span>
+<span class="source-line-no">316</span><span id="line-316">        final boolean hasEmail = profile.getEmail() != null;</span>
+<span class="source-line-no">317</span><span id="line-317">        final Fact[] facts = new Fact[ hasEmail ? 4 : 3 ];</span>
+<span class="source-line-no">318</span><span id="line-318">        facts[ 0 ] = new Fact( WorkflowManager.WF_UP_CREATE_SAVE_FACT_PREFS_FULL_NAME, profile.getFullname() );</span>
+<span class="source-line-no">319</span><span id="line-319">        facts[ 1 ] = new Fact( WorkflowManager.WF_UP_CREATE_SAVE_FACT_PREFS_LOGIN_NAME, profile.getLoginName() );</span>
+<span class="source-line-no">320</span><span id="line-320">        facts[ 2 ] = new Fact( WorkflowManager.WF_UP_CREATE_SAVE_FACT_SUBMITTER, submitter.getName() );</span>
+<span class="source-line-no">321</span><span id="line-321">        if ( hasEmail ) {</span>
+<span class="source-line-no">322</span><span id="line-322">            facts[ 3 ] = new Fact( WorkflowManager.WF_UP_CREATE_SAVE_FACT_PREFS_EMAIL, profile.getEmail() );</span>
+<span class="source-line-no">323</span><span id="line-323">        }</span>
+<span class="source-line-no">324</span><span id="line-324">        final Workflow workflow = builder.buildApprovalWorkflow( submitter,</span>
+<span class="source-line-no">325</span><span id="line-325">                                                                 WorkflowManager.WF_UP_CREATE_SAVE_APPROVER,</span>
+<span class="source-line-no">326</span><span id="line-326">                                                                 null,</span>
+<span class="source-line-no">327</span><span id="line-327">                                                                 WorkflowManager.WF_UP_CREATE_SAVE_DECISION_MESSAGE_KEY,</span>
+<span class="source-line-no">328</span><span id="line-328">                                                                 facts,</span>
+<span class="source-line-no">329</span><span id="line-329">                                                                 completionTask,</span>
+<span class="source-line-no">330</span><span id="line-330">                                                                 null );</span>
+<span class="source-line-no">331</span><span id="line-331"></span>
+<span class="source-line-no">332</span><span id="line-332">        workflow.setAttribute( WorkflowManager.WF_UP_CREATE_SAVE_ATTR_SAVED_PROFILE, profile );</span>
+<span class="source-line-no">333</span><span id="line-333">        workflow.start( context );</span>
 <span class="source-line-no">334</span><span id="line-334"></span>
-<span class="source-line-no">335</span><span id="line-335">    /** {@inheritDoc} */</span>
-<span class="source-line-no">336</span><span id="line-336">    @Override</span>
-<span class="source-line-no">337</span><span id="line-337">    public UserProfile parseProfile( final Context context ) {</span>
-<span class="source-line-no">338</span><span id="line-338">        // Retrieve the user's profile (may have been previously cached)</span>
-<span class="source-line-no">339</span><span id="line-339">        final UserProfile profile = getUserProfile( context.getWikiSession() );</span>
-<span class="source-line-no">340</span><span id="line-340">        final HttpServletRequest request = context.getHttpRequest();</span>
-<span class="source-line-no">341</span><span id="line-341"></span>
-<span class="source-line-no">342</span><span id="line-342">        // Extract values from request stream (cleanse whitespace as needed)</span>
-<span class="source-line-no">343</span><span id="line-343">        String loginName = request.getParameter( PARAM_LOGINNAME );</span>
-<span class="source-line-no">344</span><span id="line-344">        String password = request.getParameter( PARAM_PASSWORD );</span>
-<span class="source-line-no">345</span><span id="line-345">        String fullname = request.getParameter( PARAM_FULLNAME );</span>
-<span class="source-line-no">346</span><span id="line-346">        String email = request.getParameter( PARAM_EMAIL );</span>
-<span class="source-line-no">347</span><span id="line-347">        loginName = StringUtils.trim( loginName );</span>
-<span class="source-line-no">348</span><span id="line-348">        password = InputValidator.isBlank( password ) ? null : password;</span>
-<span class="source-line-no">349</span><span id="line-349">        fullname = StringUtils.trim( fullname );</span>
-<span class="source-line-no">350</span><span id="line-350">        email = StringUtils.trim( email );</span>
-<span class="source-line-no">351</span><span id="line-351"></span>
-<span class="source-line-no">352</span><span id="line-352">        // A special case if we have container authentication: if authenticated, login name is always taken from container</span>
-<span class="source-line-no">353</span><span id="line-353">        if ( m_engine.getManager( AuthenticationManager.class ).isContainerAuthenticated() &amp;&amp; context.getWikiSession().isAuthenticated() ) {</span>
-<span class="source-line-no">354</span><span id="line-354">            loginName = context.getWikiSession().getLoginPrincipal().getName();</span>
-<span class="source-line-no">355</span><span id="line-355">        }</span>
-<span class="source-line-no">356</span><span id="line-356"></span>
-<span class="source-line-no">357</span><span id="line-357">        // Set the profile fields!</span>
-<span class="source-line-no">358</span><span id="line-358">        profile.setLoginName( loginName );</span>
-<span class="source-line-no">359</span><span id="line-359">        profile.setEmail( email );</span>
-<span class="source-line-no">360</span><span id="line-360">        profile.setFullname( fullname );</span>
-<span class="source-line-no">361</span><span id="line-361">        profile.setPassword( password );</span>
-<span class="source-line-no">362</span><span id="line-362">        return profile;</span>
-<span class="source-line-no">363</span><span id="line-363">    }</span>
+<span class="source-line-no">335</span><span id="line-335">        final boolean approvalRequired = workflow.getCurrentStep() instanceof Decision;</span>
+<span class="source-line-no">336</span><span id="line-336"></span>
+<span class="source-line-no">337</span><span id="line-337">        // If the profile requires approval, redirect user to message page</span>
+<span class="source-line-no">338</span><span id="line-338">        if ( approvalRequired ) {</span>
+<span class="source-line-no">339</span><span id="line-339">            throw new DecisionRequiredException( "This profile must be approved before it becomes active" );</span>
+<span class="source-line-no">340</span><span id="line-340">        }</span>
+<span class="source-line-no">341</span><span id="line-341">    }</span>
+<span class="source-line-no">342</span><span id="line-342"></span>
+<span class="source-line-no">343</span><span id="line-343">    /** {@inheritDoc} */</span>
+<span class="source-line-no">344</span><span id="line-344">    @Override</span>
+<span class="source-line-no">345</span><span id="line-345">    public UserProfile parseProfile( final Context context ) {</span>
+<span class="source-line-no">346</span><span id="line-346">        // Retrieve the user's profile (may have been previously cached)</span>
+<span class="source-line-no">347</span><span id="line-347">        final UserProfile profile = getUserProfile( context.getWikiSession() );</span>
+<span class="source-line-no">348</span><span id="line-348">        final HttpServletRequest request = context.getHttpRequest();</span>
+<span class="source-line-no">349</span><span id="line-349"></span>
+<span class="source-line-no">350</span><span id="line-350">        // Extract values from request stream (cleanse whitespace as needed)</span>
+<span class="source-line-no">351</span><span id="line-351">        String loginName = request.getParameter( PARAM_LOGINNAME );</span>
+<span class="source-line-no">352</span><span id="line-352">        String password = request.getParameter( PARAM_PASSWORD );</span>
+<span class="source-line-no">353</span><span id="line-353">        String fullname = request.getParameter( PARAM_FULLNAME );</span>
+<span class="source-line-no">354</span><span id="line-354">        String email = request.getParameter( PARAM_EMAIL );</span>
+<span class="source-line-no">355</span><span id="line-355">        loginName = StringUtils.trim( loginName );</span>
+<span class="source-line-no">356</span><span id="line-356">        password = InputValidator.isBlank( password ) ? null : password;</span>
+<span class="source-line-no">357</span><span id="line-357">        fullname = StringUtils.trim( fullname );</span>
+<span class="source-line-no">358</span><span id="line-358">        email = StringUtils.trim( email );</span>
+<span class="source-line-no">359</span><span id="line-359"></span>
+<span class="source-line-no">360</span><span id="line-360">        // A special case if we have container authentication: if authenticated, login name is always taken from container</span>
+<span class="source-line-no">361</span><span id="line-361">        if ( m_engine.getManager( AuthenticationManager.class ).isContainerAuthenticated() &amp;&amp; context.getWikiSession().isAuthenticated() ) {</span>
+<span class="source-line-no">362</span><span id="line-362">            loginName = context.getWikiSession().getLoginPrincipal().getName();</span>
+<span class="source-line-no">363</span><span id="line-363">        }</span>
 <span class="source-line-no">364</span><span id="line-364"></span>
-<span class="source-line-no">365</span><span id="line-365">    /** {@inheritDoc} */</span>
-<span class="source-line-no">366</span><span id="line-366">    @Override</span>
-<span class="source-line-no">367</span><span id="line-367">    public void validateProfile( final Context context, final UserProfile profile ) {</span>
-<span class="source-line-no">368</span><span id="line-368">        final Session session = context.getWikiSession();</span>
-<span class="source-line-no">369</span><span id="line-369">        final InputValidator validator = new InputValidator( SESSION_MESSAGES, context );</span>
-<span class="source-line-no">370</span><span id="line-370">        final ResourceBundle rb = Preferences.getBundle( context, InternationalizationManager.CORE_BUNDLE );</span>
-<span class="source-line-no">371</span><span id="line-371"></span>
-<span class="source-line-no">372</span><span id="line-372">        //  Query the SpamFilter first</span>
-<span class="source-line-no">373</span><span id="line-373">        final FilterManager fm = m_engine.getManager( FilterManager.class );</span>
-<span class="source-line-no">374</span><span id="line-374">        final List&lt; PageFilter &gt; ls = fm.getFilterList();</span>
-<span class="source-line-no">375</span><span id="line-375">        for( final PageFilter pf : ls ) {</span>
-<span class="source-line-no">376</span><span id="line-376">            if( pf instanceof SpamFilter ) {</span>
-<span class="source-line-no">377</span><span id="line-377">                if( !( ( SpamFilter )pf ).isValidUserProfile( context, profile ) ) {</span>
-<span class="source-line-no">378</span><span id="line-378">                    session.addMessage( SESSION_MESSAGES, "Invalid userprofile" );</span>
-<span class="source-line-no">379</span><span id="line-379">                    return;</span>
-<span class="source-line-no">380</span><span id="line-380">                }</span>
-<span class="source-line-no">381</span><span id="line-381">                break;</span>
-<span class="source-line-no">382</span><span id="line-382">            }</span>
-<span class="source-line-no">383</span><span id="line-383">        }</span>
-<span class="source-line-no">384</span><span id="line-384"></span>
-<span class="source-line-no">385</span><span id="line-385">        // If container-managed auth and user not logged in, throw an error</span>
-<span class="source-line-no">386</span><span id="line-386">        if ( m_engine.getManager( AuthenticationManager.class ).isContainerAuthenticated()</span>
-<span class="source-line-no">387</span><span id="line-387">             &amp;&amp; !context.getWikiSession().isAuthenticated() ) {</span>
-<span class="source-line-no">388</span><span id="line-388">            session.addMessage( SESSION_MESSAGES, rb.getString("security.error.createprofilebeforelogin") );</span>
-<span class="source-line-no">389</span><span id="line-389">        }</span>
-<span class="source-line-no">390</span><span id="line-390"></span>
-<span class="source-line-no">391</span><span id="line-391">        validator.validateNotNull( profile.getLoginName(), rb.getString("security.user.loginname") );</span>
-<span class="source-line-no">392</span><span id="line-392">        validator.validateNotNull( profile.getFullname(), rb.getString("security.user.fullname") );</span>
-<span class="source-line-no">393</span><span id="line-393">        validator.validate( profile.getEmail(), rb.getString("security.user.email"), InputValidator.EMAIL );</span>
-<span class="source-line-no">394</span><span id="line-394"></span>
-<span class="source-line-no">395</span><span id="line-395">        if( !m_engine.getManager( AuthenticationManager.class ).isContainerAuthenticated() ) {</span>
-<span class="source-line-no">396</span><span id="line-396">            // passwords must match and can't be null</span>
-<span class="source-line-no">397</span><span id="line-397">            </span>
-<span class="source-line-no">398</span><span id="line-398">            //this is the new password</span>
-<span class="source-line-no">399</span><span id="line-399">            final String newpassword = profile.getPassword();</span>
-<span class="source-line-no">400</span><span id="line-400">            if( newpassword == null ) {</span>
-<span class="source-line-no">401</span><span id="line-401">                session.addMessage( SESSION_MESSAGES, rb.getString( "security.error.blankpassword" ) );</span>
-<span class="source-line-no">402</span><span id="line-402">            } else {</span>
-<span class="source-line-no">403</span><span id="line-403">                final HttpServletRequest request = context.getHttpRequest();</span>
-<span class="source-line-no">404</span><span id="line-404">                //the existing password</span>
-<span class="source-line-no">405</span><span id="line-405">                final String existingPassword = ( request == null ) ? null : request.getParameter( "password0" );</span>
-<span class="source-line-no">406</span><span id="line-406">                //the new password confirmation</span>
-<span class="source-line-no">407</span><span id="line-407">                final String passwordConfirmation = ( request == null ) ? null : request.getParameter( "password2" );</span>
-<span class="source-line-no">408</span><span id="line-408">                if (!newpassword.equals(passwordConfirmation)) {</span>
-<span class="source-line-no">409</span><span id="line-409">                    //password confirmation does not match</span>
-<span class="source-line-no">410</span><span id="line-410">                    session.addMessage( SESSION_MESSAGES, rb.getString( "security.error.passwordnomatch" ) );</span>
-<span class="source-line-no">411</span><span id="line-411">                }</span>
-<span class="source-line-no">412</span><span id="line-412">                if( !profile.isNew() &amp;&amp; (existingPassword==null || existingPassword.equals( newpassword ) ) ) {</span>
-<span class="source-line-no">413</span><span id="line-413">                    //existing account and the existing password matches the new password</span>
-<span class="source-line-no">414</span><span id="line-414">                    session.addMessage( SESSION_MESSAGES, "existing password matches the proposed new one" );</span>
-<span class="source-line-no">415</span><span id="line-415">                }</span>
-<span class="source-line-no">416</span><span id="line-416">                if( !profile.isNew() &amp;&amp; !getUserDatabase().validatePassword( profile.getLoginName(), existingPassword ) ) {</span>
-<span class="source-line-no">417</span><span id="line-417">                    //existing account and the provided password does not match what we currently have</span>
+<span class="source-line-no">365</span><span id="line-365">        // Set the profile fields!</span>
+<span class="source-line-no">366</span><span id="line-366">        profile.setLoginName( loginName );</span>
+<span class="source-line-no">367</span><span id="line-367">        profile.setEmail( email );</span>
+<span class="source-line-no">368</span><span id="line-368">        profile.setFullname( fullname );</span>
+<span class="source-line-no">369</span><span id="line-369">        profile.setPassword( password );</span>
+<span class="source-line-no">370</span><span id="line-370">        return profile;</span>
+<span class="source-line-no">371</span><span id="line-371">    }</span>
+<span class="source-line-no">372</span><span id="line-372"></span>
+<span class="source-line-no">373</span><span id="line-373">    /** {@inheritDoc} */</span>
+<span class="source-line-no">374</span><span id="line-374">    @Override</span>
+<span class="source-line-no">375</span><span id="line-375">    public void validateProfile( final Context context, final UserProfile profile ) {</span>
+<span class="source-line-no">376</span><span id="line-376">        final Session session = context.getWikiSession();</span>
+<span class="source-line-no">377</span><span id="line-377">        final InputValidator validator = new InputValidator( SESSION_MESSAGES, context );</span>
+<span class="source-line-no">378</span><span id="line-378">        final ResourceBundle rb = Preferences.getBundle( context, InternationalizationManager.CORE_BUNDLE );</span>
+<span class="source-line-no">379</span><span id="line-379"></span>
+<span class="source-line-no">380</span><span id="line-380">        //  Query the SpamFilter first</span>
+<span class="source-line-no">381</span><span id="line-381">        final FilterManager fm = m_engine.getManager( FilterManager.class );</span>
+<span class="source-line-no">382</span><span id="line-382">        final List&lt; PageFilter &gt; ls = fm.getFilterList();</span>
+<span class="source-line-no">383</span><span id="line-383">        for( final PageFilter pf : ls ) {</span>
+<span class="source-line-no">384</span><span id="line-384">            if( pf instanceof SpamFilter ) {</span>
+<span class="source-line-no">385</span><span id="line-385">                if( !( ( SpamFilter )pf ).isValidUserProfile( context, profile ) ) {</span>
+<span class="source-line-no">386</span><span id="line-386">                    session.addMessage( SESSION_MESSAGES, "Invalid userprofile" );</span>
+<span class="source-line-no">387</span><span id="line-387">                    return;</span>
+<span class="source-line-no">388</span><span id="line-388">                }</span>
+<span class="source-line-no">389</span><span id="line-389">                break;</span>
+<span class="source-line-no">390</span><span id="line-390">            }</span>
+<span class="source-line-no">391</span><span id="line-391">        }</span>
+<span class="source-line-no">392</span><span id="line-392"></span>
+<span class="source-line-no">393</span><span id="line-393">        // If container-managed auth and user not logged in, throw an error</span>
+<span class="source-line-no">394</span><span id="line-394">        if ( m_engine.getManager( AuthenticationManager.class ).isContainerAuthenticated()</span>
+<span class="source-line-no">395</span><span id="line-395">             &amp;&amp; !context.getWikiSession().isAuthenticated() ) {</span>
+<span class="source-line-no">396</span><span id="line-396">            session.addMessage( SESSION_MESSAGES, rb.getString("security.error.createprofilebeforelogin") );</span>
+<span class="source-line-no">397</span><span id="line-397">        }</span>
+<span class="source-line-no">398</span><span id="line-398"></span>
+<span class="source-line-no">399</span><span id="line-399">        validator.validateNotNull( profile.getLoginName(), rb.getString("security.user.loginname") );</span>
+<span class="source-line-no">400</span><span id="line-400">        validator.validateNotNull( profile.getFullname(), rb.getString("security.user.fullname") );</span>
+<span class="source-line-no">401</span><span id="line-401">        validator.validate( profile.getEmail(), rb.getString("security.user.email"), InputValidator.EMAIL );</span>
+<span class="source-line-no">402</span><span id="line-402"></span>
+<span class="source-line-no">403</span><span id="line-403">        if( !m_engine.getManager( AuthenticationManager.class ).isContainerAuthenticated() ) {</span>
+<span class="source-line-no">404</span><span id="line-404">            // passwords must match and can't be null</span>
+<span class="source-line-no">405</span><span id="line-405">            </span>
+<span class="source-line-no">406</span><span id="line-406">            //this is the new password</span>
+<span class="source-line-no">407</span><span id="line-407">            final String newpassword = profile.getPassword();</span>
+<span class="source-line-no">408</span><span id="line-408">            if( newpassword == null ) {</span>
+<span class="source-line-no">409</span><span id="line-409">                session.addMessage( SESSION_MESSAGES, rb.getString( "security.error.blankpassword" ) );</span>
+<span class="source-line-no">410</span><span id="line-410">            } else {</span>
+<span class="source-line-no">411</span><span id="line-411">                final HttpServletRequest request = context.getHttpRequest();</span>
+<span class="source-line-no">412</span><span id="line-412">                //the existing password</span>
+<span class="source-line-no">413</span><span id="line-413">                final String existingPassword = ( request == null ) ? null : request.getParameter( "password0" );</span>
+<span class="source-line-no">414</span><span id="line-414">                //the new password confirmation</span>
+<span class="source-line-no">415</span><span id="line-415">                final String passwordConfirmation = ( request == null ) ? null : request.getParameter( "password2" );</span>
+<span class="source-line-no">416</span><span id="line-416">                if (!newpassword.equals(passwordConfirmation)) {</span>
+<span class="source-line-no">417</span><span id="line-417">                    //password confirmation does not match</span>
 <span class="source-line-no">418</span><span id="line-418">                    session.addMessage( SESSION_MESSAGES, rb.getString( "security.error.passwordnomatch" ) );</span>
 <span class="source-line-no">419</span><span id="line-419">                }</span>
-<span class="source-line-no">420</span><span id="line-420">                List&lt;String&gt; msg = PasswordComplexityVerifier.validate(passwordConfirmation, existingPassword, context);</span>
-<span class="source-line-no">421</span><span id="line-421">                for (String s : msg) {</span>
-<span class="source-line-no">422</span><span id="line-422">                    session.addMessage( SESSION_MESSAGES, s );</span>
+<span class="source-line-no">420</span><span id="line-420">                if( !profile.isNew() &amp;&amp; (existingPassword==null || existingPassword.equals( newpassword ) ) ) {</span>
+<span class="source-line-no">421</span><span id="line-421">                    //existing account and the existing password matches the new password</span>
+<span class="source-line-no">422</span><span id="line-422">                    session.addMessage( SESSION_MESSAGES, "existing password matches the proposed new one" );</span>
 <span class="source-line-no">423</span><span id="line-423">                }</span>
-<span class="source-line-no">424</span><span id="line-424">                int reuseCount = Integer.parseInt(m_engine.getWikiProperties().getProperty("jspwiki.credentials.reuseCount", "-1"));</span>
-<span class="source-line-no">425</span><span id="line-425">                if (reuseCount &gt; 0) {</span>
-<span class="source-line-no">426</span><span id="line-426">                    //if it's set to 0 or less, we don't store it so we can skip this check</span>
-<span class="source-line-no">427</span><span id="line-427">                    if (!m_database.validatePasswordReuse(profile.getLoginName(), passwordConfirmation)) {</span>
-<span class="source-line-no">428</span><span id="line-428">                        //password reuse detected</span>
-<span class="source-line-no">429</span><span id="line-429">                        session.addMessage(SESSION_MESSAGES,</span>
-<span class="source-line-no">430</span><span id="line-430">                                MessageFormat.format(rb.getString("security.error.passwordReuseError"), reuseCount));</span>
-<span class="source-line-no">431</span><span id="line-431">                    }</span>
-<span class="source-line-no">432</span><span id="line-432">                }</span>
-<span class="source-line-no">433</span><span id="line-433">            }</span>
-<span class="source-line-no">434</span><span id="line-434">        }</span>
-<span class="source-line-no">435</span><span id="line-435"></span>
-<span class="source-line-no">436</span><span id="line-436">        UserProfile otherProfile;</span>
-<span class="source-line-no">437</span><span id="line-437">        final String fullName = profile.getFullname();</span>
-<span class="source-line-no">438</span><span id="line-438">        final String loginName = profile.getLoginName();</span>
-<span class="source-line-no">439</span><span id="line-439">        final String wikiName = profile.getWikiName();</span>
-<span class="source-line-no">440</span><span id="line-440">        final String email = profile.getEmail();</span>
-<span class="source-line-no">441</span><span id="line-441"></span>
-<span class="source-line-no">442</span><span id="line-442">        </span>
-<span class="source-line-no">443</span><span id="line-443">        if ("true".equalsIgnoreCase(m_engine.getWikiProperties().getProperty(Engine.PROP_USE_2_X_ACL_LOGIC, "false"))) {</span>
-<span class="source-line-no">444</span><span id="line-444">            // It's illegal to use as a full name someone else's login name</span>
-<span class="source-line-no">445</span><span id="line-445">            try {</span>
-<span class="source-line-no">446</span><span id="line-446">                otherProfile = getUserDatabase().findByFullName(fullName );</span>
-<span class="source-line-no">447</span><span id="line-447">                if( otherProfile != null &amp;&amp; !profile.equals( otherProfile ) &amp;&amp; !fullName.equals( otherProfile.getFullname() ) ) {</span>
-<span class="source-line-no">448</span><span id="line-448">                    final Object[] args = { fullName };</span>
-<span class="source-line-no">449</span><span id="line-449">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.illegalfullname" ), args ) );</span>
-<span class="source-line-no">450</span><span id="line-450">                }</span>
-<span class="source-line-no">451</span><span id="line-451">            } catch( final NoSuchPrincipalException e ) {</span>
-<span class="source-line-no">452</span><span id="line-452">                LOG.debug(e.getMessage(), e);</span>
-<span class="source-line-no">453</span><span id="line-453">                /* It's clean */ </span>
-<span class="source-line-no">454</span><span id="line-454">            }</span>
-<span class="source-line-no">455</span><span id="line-455"></span>
-<span class="source-line-no">456</span><span id="line-456">            // It's illegal to use as a login name someone else's full name</span>
-<span class="source-line-no">457</span><span id="line-457">            try {</span>
-<span class="source-line-no">458</span><span id="line-458">                otherProfile = getUserDatabase().findByLoginName(loginName );</span>
-<span class="source-line-no">459</span><span id="line-459">                if( otherProfile != null &amp;&amp; !profile.equals( otherProfile ) &amp;&amp; !loginName.equals( otherProfile.getLoginName() ) ) {</span>
-<span class="source-line-no">460</span><span id="line-460">                    final Object[] args = { loginName };</span>
-<span class="source-line-no">461</span><span id="line-461">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.illegalloginname" ), args ) );</span>
-<span class="source-line-no">462</span><span id="line-462">                }</span>
-<span class="source-line-no">463</span><span id="line-463">            } catch( final NoSuchPrincipalException e ) { </span>
-<span class="source-line-no">464</span><span id="line-464">                LOG.debug(e.getMessage(), e);</span>
-<span class="source-line-no">465</span><span id="line-465">                /* It's clean */ </span>
-<span class="source-line-no">466</span><span id="line-466">            }</span>
-<span class="source-line-no">467</span><span id="line-467">        } else {</span>
-<span class="source-line-no">468</span><span id="line-468">            //JSPWIKI-130, v3+ behavior</span>
-<span class="source-line-no">469</span><span id="line-469">            // It is legal to use as a full name someone else's login name</span>
-<span class="source-line-no">470</span><span id="line-470"></span>
-<span class="source-line-no">471</span><span id="line-471">            // It's illegal to use as a login name someone else's full name</span>
-<span class="source-line-no">472</span><span id="line-472">            try {</span>
-<span class="source-line-no">473</span><span id="line-473">                otherProfile = getUserDatabase().findByLoginName(loginName );</span>
-<span class="source-line-no">474</span><span id="line-474">                if( otherProfile != null &amp;&amp; !profile.equals( otherProfile ) &amp;&amp; !loginName.equals( otherProfile.getLoginName() ) ) {</span>
-<span class="source-line-no">475</span><span id="line-475">                    final Object[] args = { loginName };</span>
-<span class="source-line-no">476</span><span id="line-476">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( </span>
-<span class="source-line-no">477</span><span id="line-477">                            rb.getString( "security.error.illegalloginname" ), args ) );</span>
-<span class="source-line-no">478</span><span id="line-478">                }</span>
-<span class="source-line-no">479</span><span id="line-479">            } catch( final NoSuchPrincipalException e ) { </span>
-<span class="source-line-no">480</span><span id="line-480">                LOG.debug(e.getMessage(), e);</span>
-<span class="source-line-no">481</span><span id="line-481">                /* It's clean */ </span>
-<span class="source-line-no">482</span><span id="line-482">            }</span>
-<span class="source-line-no">483</span><span id="line-483">            //it's illegal to use a username, email or wiki name as a group name</span>
-<span class="source-line-no">484</span><span id="line-484">            try {</span>
-<span class="source-line-no">485</span><span id="line-485">                Group[] groups = m_engine.getManager(GroupManager.class).getGroupDatabase().groups();</span>
-<span class="source-line-no">486</span><span id="line-486">                for (Group grp : groups) {</span>
-<span class="source-line-no">487</span><span id="line-487">                    if (grp.getName().equals(loginName)) {</span>
-<span class="source-line-no">488</span><span id="line-488">                        final Object[] args = {loginName};</span>
-<span class="source-line-no">489</span><span id="line-489">                        session.addMessage(SESSION_MESSAGES,</span>
-<span class="source-line-no">490</span><span id="line-490">                                MessageFormat.format(rb.getString("security.error.illegalloginname"), args));</span>
-<span class="source-line-no">491</span><span id="line-491">                    }</span>
-<span class="source-line-no">492</span><span id="line-492">                    if (grp.getName().equals(wikiName)) {</span>
-<span class="source-line-no">493</span><span id="line-493">                        final Object[] args = {wikiName};</span>
-<span class="source-line-no">494</span><span id="line-494">                        session.addMessage(SESSION_MESSAGES,</span>
-<span class="source-line-no">495</span><span id="line-495">                                MessageFormat.format(rb.getString("security.error.illegalloginname"), args));</span>
-<span class="source-line-no">496</span><span id="line-496">                    }</span>
-<span class="source-line-no">497</span><span id="line-497">                    if (grp.getName().equals(email)) {</span>
-<span class="source-line-no">498</span><span id="line-498">                        final Object[] args = {email};</span>
-<span class="source-line-no">499</span><span id="line-499">                        session.addMessage(SESSION_MESSAGES,</span>
-<span class="source-line-no">500</span><span id="line-500">                                MessageFormat.format(rb.getString("security.error.illegalloginname"), args));</span>
-<span class="source-line-no">501</span><span id="line-501">                    }</span>
-<span class="source-line-no">502</span><span id="line-502">                }</span>
-<span class="source-line-no">503</span><span id="line-503">            } catch (WikiSecurityException ex) {</span>
-<span class="source-line-no">504</span><span id="line-504">                session.addMessage(SESSION_MESSAGES,</span>
-<span class="source-line-no">505</span><span id="line-505">                        "Processing failed. see log for details.");</span>
-<span class="source-line-no">506</span><span id="line-506">                LOG.error("failed to query for groups", ex);</span>
-<span class="source-line-no">507</span><span id="line-507">            }</span>
-<span class="source-line-no">508</span><span id="line-508">            //wiki names must be unique as well.</span>
-<span class="source-line-no">509</span><span id="line-509">            try {</span>
-<span class="source-line-no">510</span><span id="line-510">                otherProfile = getUserDatabase().findByWikiName(wikiName );</span>
-<span class="source-line-no">511</span><span id="line-511">                if( otherProfile != null &amp;&amp; !profile.equals( otherProfile ) &amp;&amp; !loginName.equals( otherProfile.getLoginName() ) ) {</span>
-<span class="source-line-no">512</span><span id="line-512">                    final Object[] args = { loginName };</span>
-<span class="source-line-no">513</span><span id="line-513">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.illegalloginname" ), args ) );</span>
-<span class="source-line-no">514</span><span id="line-514">                }</span>
-<span class="source-line-no">515</span><span id="line-515">            } catch( final NoSuchPrincipalException e ) { </span>
-<span class="source-line-no">516</span><span id="line-516">                LOG.debug(e.getMessage(), e);</span>
-<span class="source-line-no">517</span><span id="line-517">                /* It's clean */ </span>
-<span class="source-line-no">518</span><span id="line-518">            }</span>
-<span class="source-line-no">519</span><span id="line-519">        }</span>
-<span class="source-line-no">520</span><span id="line-520">        </span>
-<span class="source-line-no">521</span><span id="line-521"></span>
-<span class="source-line-no">522</span><span id="line-522">        // It's illegal to use multiple accounts with the same email</span>
-<span class="source-line-no">523</span><span id="line-523">        if (email != null &amp;&amp; email.trim().length() &gt; 0) {</span>
-<span class="source-line-no">524</span><span id="line-524">            try {</span>
-<span class="source-line-no">525</span><span id="line-525">                otherProfile = getUserDatabase().findByEmail( email );</span>
-<span class="source-line-no">526</span><span id="line-526">                if( otherProfile != null &amp;&amp; !profile.getUid().equals( otherProfile.getUid() ) // Issue JSPWIKI-1042</span>
-<span class="source-line-no">527</span><span id="line-527">                        &amp;&amp; !profile.equals( otherProfile ) &amp;&amp; StringUtils.lowerCase( email )</span>
-<span class="source-line-no">528</span><span id="line-528">                        .equals( StringUtils.lowerCase( otherProfile.getEmail() ) ) ) {</span>
-<span class="source-line-no">529</span><span id="line-529">                    final Object[] args = { email };</span>
-<span class="source-line-no">530</span><span id="line-530">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.email.taken" ), args ) );</span>
+<span class="source-line-no">424</span><span id="line-424">                if( !profile.isNew() &amp;&amp; !getUserDatabase().validatePassword( profile.getLoginName(), existingPassword ) ) {</span>
+<span class="source-line-no">425</span><span id="line-425">                    //existing account and the provided password does not match what we currently have</span>
+<span class="source-line-no">426</span><span id="line-426">                    session.addMessage( SESSION_MESSAGES, rb.getString( "security.error.passwordnomatch" ) );</span>
+<span class="source-line-no">427</span><span id="line-427">                }</span>
+<span class="source-line-no">428</span><span id="line-428">                List&lt;String&gt; msg = PasswordComplexityVerifier.validate(passwordConfirmation, existingPassword, context);</span>
+<span class="source-line-no">429</span><span id="line-429">                for (String s : msg) {</span>
+<span class="source-line-no">430</span><span id="line-430">                    session.addMessage( SESSION_MESSAGES, s );</span>
+<span class="source-line-no">431</span><span id="line-431">                }</span>
+<span class="source-line-no">432</span><span id="line-432">                int reuseCount = Integer.parseInt(m_engine.getWikiProperties().getProperty("jspwiki.credentials.reuseCount", "-1"));</span>
+<span class="source-line-no">433</span><span id="line-433">                if (reuseCount &gt; 0) {</span>
+<span class="source-line-no">434</span><span id="line-434">                    //if it's set to 0 or less, we don't store it so we can skip this check</span>
+<span class="source-line-no">435</span><span id="line-435">                    if (!m_database.validatePasswordReuse(profile.getLoginName(), passwordConfirmation)) {</span>
+<span class="source-line-no">436</span><span id="line-436">                        //password reuse detected</span>
+<span class="source-line-no">437</span><span id="line-437">                        session.addMessage(SESSION_MESSAGES,</span>
+<span class="source-line-no">438</span><span id="line-438">                                MessageFormat.format(rb.getString("security.error.passwordReuseError"), reuseCount));</span>
+<span class="source-line-no">439</span><span id="line-439">                    }</span>
+<span class="source-line-no">440</span><span id="line-440">                }</span>
+<span class="source-line-no">441</span><span id="line-441">            }</span>
+<span class="source-line-no">442</span><span id="line-442">        }</span>
+<span class="source-line-no">443</span><span id="line-443"></span>
+<span class="source-line-no">444</span><span id="line-444">        UserProfile otherProfile;</span>
+<span class="source-line-no">445</span><span id="line-445">        final String fullName = profile.getFullname();</span>
+<span class="source-line-no">446</span><span id="line-446">        final String loginName = profile.getLoginName();</span>
+<span class="source-line-no">447</span><span id="line-447">        final String wikiName = profile.getWikiName();</span>
+<span class="source-line-no">448</span><span id="line-448">        final String email = profile.getEmail();</span>
+<span class="source-line-no">449</span><span id="line-449"></span>
+<span class="source-line-no">450</span><span id="line-450">        </span>
+<span class="source-line-no">451</span><span id="line-451">        // The wiki name (full name with whitespace stripped, see DefaultUserProfile#setFullname) is always a</span>
+<span class="source-line-no">452</span><span id="line-452">        // resolvable principal, in both 2.x and v3+ ACL logic, so it is checked against the other account's</span>
+<span class="source-line-no">453</span><span id="line-453">        // login name in both directions regardless of which branch below applies.</span>
+<span class="source-line-no">454</span><span id="line-454">        try {</span>
+<span class="source-line-no">455</span><span id="line-455">            otherProfile = getUserDatabase().findByWikiName( loginName );</span>
+<span class="source-line-no">456</span><span id="line-456">            if( otherProfile != null &amp;&amp; !isSameAccount( otherProfile, profile ) ) {</span>
+<span class="source-line-no">457</span><span id="line-457">                final Object[] args = { loginName };</span>
+<span class="source-line-no">458</span><span id="line-458">                session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.illegalloginname" ), args ) );</span>
+<span class="source-line-no">459</span><span id="line-459">            }</span>
+<span class="source-line-no">460</span><span id="line-460">        } catch( final NoSuchPrincipalException e ) {</span>
+<span class="source-line-no">461</span><span id="line-461">            LOG.debug(e.getMessage(), e);</span>
+<span class="source-line-no">462</span><span id="line-462">            /* It's clean */</span>
+<span class="source-line-no">463</span><span id="line-463">        }</span>
+<span class="source-line-no">464</span><span id="line-464"></span>
+<span class="source-line-no">465</span><span id="line-465">        try {</span>
+<span class="source-line-no">466</span><span id="line-466">            otherProfile = getUserDatabase().findByLoginName( wikiName );</span>
+<span class="source-line-no">467</span><span id="line-467">            if( otherProfile != null &amp;&amp; !isSameAccount( otherProfile, profile ) ) {</span>
+<span class="source-line-no">468</span><span id="line-468">                final Object[] args = { fullName };</span>
+<span class="source-line-no">469</span><span id="line-469">                session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.illegalfullname" ), args ) );</span>
+<span class="source-line-no">470</span><span id="line-470">            }</span>
+<span class="source-line-no">471</span><span id="line-471">        } catch( final NoSuchPrincipalException e ) {</span>
+<span class="source-line-no">472</span><span id="line-472">            LOG.debug(e.getMessage(), e);</span>
+<span class="source-line-no">473</span><span id="line-473">            /* It's clean */</span>
+<span class="source-line-no">474</span><span id="line-474">        }</span>
+<span class="source-line-no">475</span><span id="line-475"></span>
+<span class="source-line-no">476</span><span id="line-476">        if ("true".equalsIgnoreCase(m_engine.getWikiProperties().getProperty(Engine.PROP_USE_2_X_ACL_LOGIC, "false"))) {</span>
+<span class="source-line-no">477</span><span id="line-477">            // 2.x ACL logic additionally resolves the full name itself (not just its wiki-name form) as a principal.</span>
+<span class="source-line-no">478</span><span id="line-478">            try {</span>
+<span class="source-line-no">479</span><span id="line-479">                otherProfile = getUserDatabase().findByLoginName( fullName );</span>
+<span class="source-line-no">480</span><span id="line-480">                if( otherProfile != null &amp;&amp; !isSameAccount( otherProfile, profile ) ) {</span>
+<span class="source-line-no">481</span><span id="line-481">                    final Object[] args = { fullName };</span>
+<span class="source-line-no">482</span><span id="line-482">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.illegalfullname" ), args ) );</span>
+<span class="source-line-no">483</span><span id="line-483">                }</span>
+<span class="source-line-no">484</span><span id="line-484">            } catch( final NoSuchPrincipalException e ) {</span>
+<span class="source-line-no">485</span><span id="line-485">                LOG.debug(e.getMessage(), e);</span>
+<span class="source-line-no">486</span><span id="line-486">                /* It's clean */</span>
+<span class="source-line-no">487</span><span id="line-487">            }</span>
+<span class="source-line-no">488</span><span id="line-488"></span>
+<span class="source-line-no">489</span><span id="line-489">            try {</span>
+<span class="source-line-no">490</span><span id="line-490">                otherProfile = getUserDatabase().findByFullName( loginName );</span>
+<span class="source-line-no">491</span><span id="line-491">                if( otherProfile != null &amp;&amp; !isSameAccount( otherProfile, profile ) ) {</span>
+<span class="source-line-no">492</span><span id="line-492">                    final Object[] args = { loginName };</span>
+<span class="source-line-no">493</span><span id="line-493">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.illegalloginname" ), args ) );</span>
+<span class="source-line-no">494</span><span id="line-494">                }</span>
+<span class="source-line-no">495</span><span id="line-495">            } catch( final NoSuchPrincipalException e ) {</span>
+<span class="source-line-no">496</span><span id="line-496">                LOG.debug(e.getMessage(), e);</span>
+<span class="source-line-no">497</span><span id="line-497">                /* It's clean */</span>
+<span class="source-line-no">498</span><span id="line-498">            }</span>
+<span class="source-line-no">499</span><span id="line-499">        } else {</span>
+<span class="source-line-no">500</span><span id="line-500">            //it's illegal to use a username, email or wiki name as a group name</span>
+<span class="source-line-no">501</span><span id="line-501">            try {</span>
+<span class="source-line-no">502</span><span id="line-502">                Group[] groups = m_engine.getManager(GroupManager.class).getGroupDatabase().groups();</span>
+<span class="source-line-no">503</span><span id="line-503">                for (Group grp : groups) {</span>
+<span class="source-line-no">504</span><span id="line-504">                    if (grp.getName().equals(loginName)) {</span>
+<span class="source-line-no">505</span><span id="line-505">                        final Object[] args = {loginName};</span>
+<span class="source-line-no">506</span><span id="line-506">                        session.addMessage(SESSION_MESSAGES,</span>
+<span class="source-line-no">507</span><span id="line-507">                                MessageFormat.format(rb.getString("security.error.illegalloginname"), args));</span>
+<span class="source-line-no">508</span><span id="line-508">                    }</span>
+<span class="source-line-no">509</span><span id="line-509">                    if (grp.getName().equals(wikiName)) {</span>
+<span class="source-line-no">510</span><span id="line-510">                        final Object[] args = {wikiName};</span>
+<span class="source-line-no">511</span><span id="line-511">                        session.addMessage(SESSION_MESSAGES,</span>
+<span class="source-line-no">512</span><span id="line-512">                                MessageFormat.format(rb.getString("security.error.illegalloginname"), args));</span>
+<span class="source-line-no">513</span><span id="line-513">                    }</span>
+<span class="source-line-no">514</span><span id="line-514">                    if (grp.getName().equals(email)) {</span>
+<span class="source-line-no">515</span><span id="line-515">                        final Object[] args = {email};</span>
+<span class="source-line-no">516</span><span id="line-516">                        session.addMessage(SESSION_MESSAGES,</span>
+<span class="source-line-no">517</span><span id="line-517">                                MessageFormat.format(rb.getString("security.error.illegalloginname"), args));</span>
+<span class="source-line-no">518</span><span id="line-518">                    }</span>
+<span class="source-line-no">519</span><span id="line-519">                }</span>
+<span class="source-line-no">520</span><span id="line-520">            } catch (WikiSecurityException ex) {</span>
+<span class="source-line-no">521</span><span id="line-521">                session.addMessage(SESSION_MESSAGES,</span>
+<span class="source-line-no">522</span><span id="line-522">                        "Processing failed. see log for details.");</span>
+<span class="source-line-no">523</span><span id="line-523">                LOG.error("failed to query for groups", ex);</span>
+<span class="source-line-no">524</span><span id="line-524">            }</span>
+<span class="source-line-no">525</span><span id="line-525">            //wiki names must be unique as well.</span>
+<span class="source-line-no">526</span><span id="line-526">            try {</span>
+<span class="source-line-no">527</span><span id="line-527">                otherProfile = getUserDatabase().findByWikiName(wikiName );</span>
+<span class="source-line-no">528</span><span id="line-528">                if( otherProfile != null &amp;&amp; !profile.equals( otherProfile ) &amp;&amp; !loginName.equals( otherProfile.getLoginName() ) ) {</span>
+<span class="source-line-no">529</span><span id="line-529">                    final Object[] args = { loginName };</span>
+<span class="source-line-no">530</span><span id="line-530">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.illegalloginname" ), args ) );</span>
 <span class="source-line-no">531</span><span id="line-531">                }</span>
 <span class="source-line-no">532</span><span id="line-532">            } catch( final NoSuchPrincipalException e ) { </span>
 <span class="source-line-no">533</span><span id="line-533">                LOG.debug(e.getMessage(), e);</span>
 <span class="source-line-no">534</span><span id="line-534">                /* It's clean */ </span>
 <span class="source-line-no">535</span><span id="line-535">            }</span>
 <span class="source-line-no">536</span><span id="line-536">        }</span>
-<span class="source-line-no">537</span><span id="line-537">    }</span>
+<span class="source-line-no">537</span><span id="line-537">        </span>
 <span class="source-line-no">538</span><span id="line-538"></span>
-<span class="source-line-no">539</span><span id="line-539">    /** {@inheritDoc} */</span>
-<span class="source-line-no">540</span><span id="line-540">    @Override</span>
-<span class="source-line-no">541</span><span id="line-541">    public Principal[] listWikiNames() throws WikiSecurityException {</span>
-<span class="source-line-no">542</span><span id="line-542">        return getUserDatabase().getWikiNames();</span>
-<span class="source-line-no">543</span><span id="line-543">    }</span>
-<span class="source-line-no">544</span><span id="line-544"></span>
-<span class="source-line-no">545</span><span id="line-545">    // events processing .......................................................</span>
-<span class="source-line-no">546</span><span id="line-546"></span>
-<span class="source-line-no">547</span><span id="line-547">    /**</span>
-<span class="source-line-no">548</span><span id="line-548">     * Registers a WikiEventListener with this instance.</span>
-<span class="source-line-no">549</span><span id="line-549">     * This is a convenience method.</span>
-<span class="source-line-no">550</span><span id="line-550">     * @param listener the event listener</span>
-<span class="source-line-no">551</span><span id="line-551">     */</span>
-<span class="source-line-no">552</span><span id="line-552">    @Override</span>
-<span class="source-line-no">553</span><span id="line-553">    public void addWikiEventListener( final WikiEventListener listener ) {</span>
-<span class="source-line-no">554</span><span id="line-554">        Synchronizer.synchronize(lock, () -&gt; {</span>
-<span class="source-line-no">555</span><span id="line-555">            WikiEventManager.addWikiEventListener( this, listener );</span>
-<span class="source-line-no">556</span><span id="line-556">        });</span>
-<span class="source-line-no">557</span><span id="line-557">    }</span>
-<span class="source-line-no">558</span><span id="line-558"></span>
-<span class="source-line-no">559</span><span id="line-559">    /**</span>
-<span class="source-line-no">560</span><span id="line-560">     * Un-registers a WikiEventListener with this instance.</span>
-<span class="source-line-no">561</span><span id="line-561">     * This is a convenience method.</span>
-<span class="source-line-no">562</span><span id="line-562">     * @param listener the event listener</span>
-<span class="source-line-no">563</span><span id="line-563">     */</span>
-<span class="source-line-no">564</span><span id="line-564">    @Override</span>
-<span class="source-line-no">565</span><span id="line-565">    public void removeWikiEventListener( final WikiEventListener listener ) {</span>
-<span class="source-line-no">566</span><span id="line-566">        Synchronizer.synchronize(lock, () -&gt; {</span>
-<span class="source-line-no">567</span><span id="line-567">            WikiEventManager.removeWikiEventListener( this, listener );</span>
-<span class="source-line-no">568</span><span id="line-568">        });</span>
-<span class="source-line-no">569</span><span id="line-569">    }</span>
-<span class="source-line-no">570</span><span id="line-570"></span>
-<span class="source-line-no">571</span><span id="line-571">    /**</span>
-<span class="source-line-no">572</span><span id="line-572">     *  Implements the JSON API for usermanager.</span>
-<span class="source-line-no">573</span><span id="line-573">     *  &lt;p&gt;</span>
-<span class="source-line-no">574</span><span id="line-574">     *  Even though this gets serialized whenever container shuts down/restarts, this gets reinstalled to the session when JSPWiki starts.</span>
-<span class="source-line-no">575</span><span id="line-575">     *  This means that it's not actually necessary to save anything.</span>
-<span class="source-line-no">576</span><span id="line-576">     */</span>
-<span class="source-line-no">577</span><span id="line-577">    public static final class JSONUserModule implements WikiAjaxServlet {</span>
-<span class="source-line-no">578</span><span id="line-578"></span>
-<span class="source-line-no">579</span><span id="line-579">        private final DefaultUserManager m_manager;</span>
-<span class="source-line-no">580</span><span id="line-580"></span>
-<span class="source-line-no">581</span><span id="line-581">        /**</span>
-<span class="source-line-no">582</span><span id="line-582">         *  Create a new JSONUserModule.</span>
-<span class="source-line-no">583</span><span id="line-583">         *  @param mgr Manager</span>
-<span class="source-line-no">584</span><span id="line-584">         */</span>
-<span class="source-line-no">585</span><span id="line-585">        public JSONUserModule( final DefaultUserManager mgr )</span>
-<span class="source-line-no">586</span><span id="line-586">        {</span>
-<span class="source-line-no">587</span><span id="line-587">            m_manager = mgr;</span>
-<span class="source-line-no">588</span><span id="line-588">        }</span>
-<span class="source-line-no">589</span><span id="line-589"></span>
-<span class="source-line-no">590</span><span id="line-590">        @Override</span>
-<span class="source-line-no">591</span><span id="line-591">        public String getServletMapping() {</span>
-<span class="source-line-no">592</span><span id="line-592">            return JSON_USERS;</span>
-<span class="source-line-no">593</span><span id="line-593">        }</span>
-<span class="source-line-no">594</span><span id="line-594"></span>
-<span class="source-line-no">595</span><span id="line-595">        @Override</span>
-<span class="source-line-no">596</span><span id="line-596">        public void service( final HttpServletRequest req, final HttpServletResponse resp, final String actionName, final List&lt;String&gt; params) throws ServletException, IOException {</span>
-<span class="source-line-no">597</span><span id="line-597">            try {</span>
-<span class="source-line-no">598</span><span id="line-598">                if( params.isEmpty() ) {</span>
-<span class="source-line-no">599</span><span id="line-599">                    return;</span>
-<span class="source-line-no">600</span><span id="line-600">                }</span>
-<span class="source-line-no">601</span><span id="line-601">                resp.setContentType("application/json");</span>
-<span class="source-line-no">602</span><span id="line-602">                final String uid = params.get(0);</span>
-<span class="source-line-no">603</span><span id="line-603">                LOG.debug("uid="+uid);</span>
-<span class="source-line-no">604</span><span id="line-604">                if (StringUtils.isNotBlank(uid)) {</span>
-<span class="source-line-no">605</span><span id="line-605">                    final UserProfile prof = getUserInfo(uid);</span>
-<span class="source-line-no">606</span><span id="line-606">                    //clone the object</span>
-<span class="source-line-no">607</span><span id="line-607">                    ObjectMapper om = new ObjectMapper();</span>
-<span class="source-line-no">608</span><span id="line-608">                    ObjectNode node = om.convertValue(prof, ObjectNode.class);</span>
-<span class="source-line-no">609</span><span id="line-609">                    node.remove("password");</span>
-<span class="source-line-no">610</span><span id="line-610">                    node.remove("previousHashedCredentials");</span>
-<span class="source-line-no">611</span><span id="line-611">                    resp.getWriter().write(node.toString());</span>
-<span class="source-line-no">612</span><span id="line-612">                }</span>
-<span class="source-line-no">613</span><span id="line-613">            } catch (final NoSuchPrincipalException e) {</span>
-<span class="source-line-no">614</span><span id="line-614">                    throw new ServletException(e);</span>
-<span class="source-line-no">615</span><span id="line-615">            }</span>
-<span class="source-line-no">616</span><span id="line-616">        }</span>
-<span class="source-line-no">617</span><span id="line-617"></span>
-<span class="source-line-no">618</span><span id="line-618">        /**</span>
-<span class="source-line-no">619</span><span id="line-619">         *  Directly returns the UserProfile object attached to an uid.</span>
-<span class="source-line-no">620</span><span id="line-620">         *</span>
-<span class="source-line-no">621</span><span id="line-621">         *  @param uid The user id (e.g. WikiName)</span>
-<span class="source-line-no">622</span><span id="line-622">         *  @return A UserProfile object</span>
-<span class="source-line-no">623</span><span id="line-623">         *  @throws NoSuchPrincipalException If such a name does not exist.</span>
-<span class="source-line-no">624</span><span id="line-624">         */</span>
-<span class="source-line-no">625</span><span id="line-625">        public UserProfile getUserInfo( final String uid ) throws NoSuchPrincipalException {</span>
-<span class="source-line-no">626</span><span id="line-626">            if( m_manager != null ) {</span>
-<span class="source-line-no">627</span><span id="line-627">                return m_manager.getUserDatabase().findByUid( uid );</span>
-<span class="source-line-no">628</span><span id="line-628">            }</span>
-<span class="source-line-no">629</span><span id="line-629"></span>
-<span class="source-line-no">630</span><span id="line-630">            throw new IllegalStateException( "The manager is offline." );</span>
-<span class="source-line-no">631</span><span id="line-631">        }</span>
-<span class="source-line-no">632</span><span id="line-632">    }</span>
-<span class="source-line-no">633</span><span id="line-633"></span>
-<span class="source-line-no">634</span><span id="line-634">}</span>
+<span class="source-line-no">539</span><span id="line-539">        // It's illegal to use multiple accounts with the same email</span>
+<span class="source-line-no">540</span><span id="line-540">        if (email != null &amp;&amp; email.trim().length() &gt; 0) {</span>
+<span class="source-line-no">541</span><span id="line-541">            try {</span>
+<span class="source-line-no">542</span><span id="line-542">                otherProfile = getUserDatabase().findByEmail( email );</span>
+<span class="source-line-no">543</span><span id="line-543">                if( otherProfile != null &amp;&amp; !profile.getUid().equals( otherProfile.getUid() ) // Issue JSPWIKI-1042</span>
+<span class="source-line-no">544</span><span id="line-544">                        &amp;&amp; !profile.equals( otherProfile ) &amp;&amp; StringUtils.lowerCase( email )</span>
+<span class="source-line-no">545</span><span id="line-545">                        .equals( StringUtils.lowerCase( otherProfile.getEmail() ) ) ) {</span>
+<span class="source-line-no">546</span><span id="line-546">                    final Object[] args = { email };</span>
+<span class="source-line-no">547</span><span id="line-547">                    session.addMessage( SESSION_MESSAGES, MessageFormat.format( rb.getString( "security.error.email.taken" ), args ) );</span>
+<span class="source-line-no">548</span><span id="line-548">                }</span>
+<span class="source-line-no">549</span><span id="line-549">            } catch( final NoSuchPrincipalException e ) { </span>
+<span class="source-line-no">550</span><span id="line-550">                LOG.debug(e.getMessage(), e);</span>
+<span class="source-line-no">551</span><span id="line-551">                /* It's clean */ </span>
+<span class="source-line-no">552</span><span id="line-552">            }</span>
+<span class="source-line-no">553</span><span id="line-553">        }</span>
+<span class="source-line-no">554</span><span id="line-554">    }</span>
+<span class="source-line-no">555</span><span id="line-555"></span>
+<span class="source-line-no">556</span><span id="line-556">    /** {@inheritDoc} */</span>
+<span class="source-line-no">557</span><span id="line-557">    @Override</span>
+<span class="source-line-no">558</span><span id="line-558">    public Principal[] listWikiNames() throws WikiSecurityException {</span>
+<span class="source-line-no">559</span><span id="line-559">        return getUserDatabase().getWikiNames();</span>
+<span class="source-line-no">560</span><span id="line-560">    }</span>
+<span class="source-line-no">561</span><span id="line-561"></span>
+<span class="source-line-no">562</span><span id="line-562">    // events processing .......................................................</span>
+<span class="source-line-no">563</span><span id="line-563"></span>
+<span class="source-line-no">564</span><span id="line-564">    /**</span>
+<span class="source-line-no">565</span><span id="line-565">     * Registers a WikiEventListener with this instance.</span>
+<span class="source-line-no">566</span><span id="line-566">     * This is a convenience method.</span>
+<span class="source-line-no">567</span><span id="line-567">     * @param listener the event listener</span>
+<span class="source-line-no">568</span><span id="line-568">     */</span>
+<span class="source-line-no">569</span><span id="line-569">    @Override</span>
+<span class="source-line-no">570</span><span id="line-570">    public void addWikiEventListener( final WikiEventListener listener ) {</span>
+<span class="source-line-no">571</span><span id="line-571">        Synchronizer.synchronize(lock, () -&gt; {</span>
+<span class="source-line-no">572</span><span id="line-572">            WikiEventManager.addWikiEventListener( this, listener );</span>
+<span class="source-line-no">573</span><span id="line-573">        });</span>
+<span class="source-line-no">574</span><span id="line-574">    }</span>
+<span class="source-line-no">575</span><span id="line-575"></span>
+<span class="source-line-no">576</span><span id="line-576">    /**</span>
+<span class="source-line-no">577</span><span id="line-577">     * Un-registers a WikiEventListener with this instance.</span>
+<span class="source-line-no">578</span><span id="line-578">     * This is a convenience method.</span>
+<span class="source-line-no">579</span><span id="line-579">     * @param listener the event listener</span>
+<span class="source-line-no">580</span><span id="line-580">     */</span>
+<span class="source-line-no">581</span><span id="line-581">    @Override</span>
+<span class="source-line-no">582</span><span id="line-582">    public void removeWikiEventListener( final WikiEventListener listener ) {</span>
+<span class="source-line-no">583</span><span id="line-583">        Synchronizer.synchronize(lock, () -&gt; {</span>
+<span class="source-line-no">584</span><span id="line-584">            WikiEventManager.removeWikiEventListener( this, listener );</span>
+<span class="source-line-no">585</span><span id="line-585">        });</span>
+<span class="source-line-no">586</span><span id="line-586">    }</span>
+<span class="source-line-no">587</span><span id="line-587"></span>
+<span class="source-line-no">588</span><span id="line-588">    /**</span>
+<span class="source-line-no">589</span><span id="line-589">     *  Implements the JSON API for usermanager.</span>
+<span class="source-line-no">590</span><span id="line-590">     *  &lt;p&gt;</span>
+<span class="source-line-no">591</span><span id="line-591">     *  Even though this gets serialized whenever container shuts down/restarts, this gets reinstalled to the session when JSPWiki starts.</span>
+<span class="source-line-no">592</span><span id="line-592">     *  This means that it's not actually necessary to save anything.</span>
+<span class="source-line-no">593</span><span id="line-593">     */</span>
+<span class="source-line-no">594</span><span id="line-594">    public static final class JSONUserModule implements WikiAjaxServlet {</span>
+<span class="source-line-no">595</span><span id="line-595"></span>
+<span class="source-line-no">596</span><span id="line-596">        private final DefaultUserManager m_manager;</span>
+<span class="source-line-no">597</span><span id="line-597"></span>
+<span class="source-line-no">598</span><span id="line-598">        /**</span>
+<span class="source-line-no">599</span><span id="line-599">         *  Create a new JSONUserModule.</span>
+<span class="source-line-no">600</span><span id="line-600">         *  @param mgr Manager</span>
+<span class="source-line-no">601</span><span id="line-601">         */</span>
+<span class="source-line-no">602</span><span id="line-602">        public JSONUserModule( final DefaultUserManager mgr )</span>
+<span class="source-line-no">603</span><span id="line-603">        {</span>
+<span class="source-line-no">604</span><span id="line-604">            m_manager = mgr;</span>
+<span class="source-line-no">605</span><span id="line-605">        }</span>
+<span class="source-line-no">606</span><span id="line-606"></span>
+<span class="source-line-no">607</span><span id="line-607">        @Override</span>
+<span class="source-line-no">608</span><span id="line-608">        public String getServletMapping() {</span>
+<span class="source-line-no">609</span><span id="line-609">            return JSON_USERS;</span>
+<span class="source-line-no">610</span><span id="line-610">        }</span>
+<span class="source-line-no">611</span><span id="line-611"></span>
+<span class="source-line-no">612</span><span id="line-612">        @Override</span>
+<span class="source-line-no">613</span><span id="line-613">        public void service( final HttpServletRequest req, final HttpServletResponse resp, final String actionName, final List&lt;String&gt; params) throws ServletException, IOException {</span>
+<span class="source-line-no">614</span><span id="line-614">            try {</span>
+<span class="source-line-no">615</span><span id="line-615">                if( params.isEmpty() ) {</span>
+<span class="source-line-no">616</span><span id="line-616">                    return;</span>
+<span class="source-line-no">617</span><span id="line-617">                }</span>
+<span class="source-line-no">618</span><span id="line-618">                resp.setContentType("application/json");</span>
+<span class="source-line-no">619</span><span id="line-619">                final String uid = params.get(0);</span>
+<span class="source-line-no">620</span><span id="line-620">                LOG.debug("uid="+uid);</span>
+<span class="source-line-no">621</span><span id="line-621">                if (StringUtils.isNotBlank(uid)) {</span>
+<span class="source-line-no">622</span><span id="line-622">                    final UserProfile prof = getUserInfo(uid);</span>
+<span class="source-line-no">623</span><span id="line-623">                    //clone the object</span>
+<span class="source-line-no">624</span><span id="line-624">                    ObjectMapper om = new ObjectMapper();</span>
+<span class="source-line-no">625</span><span id="line-625">                    ObjectNode node = om.convertValue(prof, ObjectNode.class);</span>
+<span class="source-line-no">626</span><span id="line-626">                    node.remove("password");</span>
+<span class="source-line-no">627</span><span id="line-627">                    node.remove("previousHashedCredentials");</span>
+<span class="source-line-no">628</span><span id="line-628">                    resp.getWriter().write(node.toString());</span>
+<span class="source-line-no">629</span><span id="line-629">                }</span>
+<span class="source-line-no">630</span><span id="line-630">            } catch (final NoSuchPrincipalException e) {</span>
+<span class="source-line-no">631</span><span id="line-631">                    throw new ServletException(e);</span>
+<span class="source-line-no">632</span><span id="line-632">            }</span>
+<span class="source-line-no">633</span><span id="line-633">        }</span>
+<span class="source-line-no">634</span><span id="line-634"></span>
+<span class="source-line-no">635</span><span id="line-635">        /**</span>
+<span class="source-line-no">636</span><span id="line-636">         *  Directly returns the UserProfile object attached to an uid.</span>
+<span class="source-line-no">637</span><span id="line-637">         *</span>
+<span class="source-line-no">638</span><span id="line-638">         *  @param uid The user id (e.g. WikiName)</span>
+<span class="source-line-no">639</span><span id="line-639">         *  @return A UserProfile object</span>
+<span class="source-line-no">640</span><span id="line-640">         *  @throws NoSuchPrincipalException If such a name does not exist.</span>
+<span class="source-line-no">641</span><span id="line-641">         */</span>
+<span class="source-line-no">642</span><span id="line-642">        public UserProfile getUserInfo( final String uid ) throws NoSuchPrincipalException {</span>
+<span class="source-line-no">643</span><span id="line-643">            if( m_manager != null ) {</span>
+<span class="source-line-no">644</span><span id="line-644">                return m_manager.getUserDatabase().findByUid( uid );</span>
+<span class="source-line-no">645</span><span id="line-645">            }</span>
+<span class="source-line-no">646</span><span id="line-646"></span>
+<span class="source-line-no">647</span><span id="line-647">            throw new IllegalStateException( "The manager is offline." );</span>
+<span class="source-line-no">648</span><span id="line-648">        }</span>
+<span class="source-line-no">649</span><span id="line-649">    }</span>
+<span class="source-line-no">650</span><span id="line-650"></span>
+<span class="source-line-no">651</span><span id="line-651">}</span>
 
 
 

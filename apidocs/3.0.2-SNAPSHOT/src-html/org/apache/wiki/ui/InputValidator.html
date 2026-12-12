@@ -62,120 +62,122 @@
 <span class="source-line-no">049</span><span id="line-49">     * Used when checking against IDs such as a full name when saving groups.</span>
 <span class="source-line-no">050</span><span id="line-50">     * @since 2.4.82</span>
 <span class="source-line-no">051</span><span id="line-51">     */</span>
-<span class="source-line-no">052</span><span id="line-52">    static final Pattern ID_PATTERN     = Pattern.compile( "[\\x00\\r\\n\\x0f\"'&lt;&gt;;&amp;\\xff{}]" );</span>
-<span class="source-line-no">053</span><span id="line-53">    static final Pattern UNSAFE_PATTERN = Pattern.compile( "[\\x00\\r\\n\\x0f\"':&lt;&gt;\\[\\];#&amp;@\\xff{}$%\\\\]" );</span>
-<span class="source-line-no">054</span><span id="line-54"></span>
-<span class="source-line-no">055</span><span id="line-55">    private final String m_form;</span>
-<span class="source-line-no">056</span><span id="line-56">    private final Session m_session;</span>
-<span class="source-line-no">057</span><span id="line-57">    private final Context m_context;</span>
-<span class="source-line-no">058</span><span id="line-58"></span>
-<span class="source-line-no">059</span><span id="line-59">    /**</span>
-<span class="source-line-no">060</span><span id="line-60">     * Constructs a new input validator for a specific form and wiki session. When validation errors are detected, they will be added to</span>
-<span class="source-line-no">061</span><span id="line-61">     * the wiki session's messages.</span>
-<span class="source-line-no">062</span><span id="line-62">     *</span>
-<span class="source-line-no">063</span><span id="line-63">     * @param form the ID or name of the form this validator should be associated with</span>
-<span class="source-line-no">064</span><span id="line-64">     * @param context the wiki context</span>
-<span class="source-line-no">065</span><span id="line-65">     */</span>
-<span class="source-line-no">066</span><span id="line-66">    public InputValidator( final String form, final Context context ) {</span>
-<span class="source-line-no">067</span><span id="line-67">        m_form = form;</span>
-<span class="source-line-no">068</span><span id="line-68">        m_context = context;</span>
-<span class="source-line-no">069</span><span id="line-69">        m_session = context.getWikiSession();</span>
-<span class="source-line-no">070</span><span id="line-70">    }</span>
-<span class="source-line-no">071</span><span id="line-71"></span>
-<span class="source-line-no">072</span><span id="line-72">    /**</span>
-<span class="source-line-no">073</span><span id="line-73">     * Validates a string against the {@link #STANDARD} validator and additionally checks that the value is not &lt;code&gt;null&lt;/code&gt; or blank.</span>
-<span class="source-line-no">074</span><span id="line-74">     *</span>
-<span class="source-line-no">075</span><span id="line-75">     * @param input the string to validate</span>
-<span class="source-line-no">076</span><span id="line-76">     * @param label the label for the string or field ("E-mail address")</span>
-<span class="source-line-no">077</span><span id="line-77">     * @return returns &lt;code&gt;true&lt;/code&gt; if valid, &lt;code&gt;false&lt;/code&gt; otherwise</span>
-<span class="source-line-no">078</span><span id="line-78">     */</span>
-<span class="source-line-no">079</span><span id="line-79">    public boolean validateNotNull( final String input, final String label ) {</span>
-<span class="source-line-no">080</span><span id="line-80">        return validateNotNull( input, label, STANDARD );</span>
-<span class="source-line-no">081</span><span id="line-81">    }</span>
-<span class="source-line-no">082</span><span id="line-82"></span>
-<span class="source-line-no">083</span><span id="line-83">    /**</span>
-<span class="source-line-no">084</span><span id="line-84">     * Validates a string against a particular pattern type and additionally checks that the value is not &lt;code&gt;null&lt;/code&gt; or blank.</span>
-<span class="source-line-no">085</span><span id="line-85">     * Delegates to {@link #validate(String, String, int)}.</span>
-<span class="source-line-no">086</span><span id="line-86">     *</span>
-<span class="source-line-no">087</span><span id="line-87">     * @param input the string to validate</span>
-<span class="source-line-no">088</span><span id="line-88">     * @param label the label for the string or field ("E-mail address")</span>
-<span class="source-line-no">089</span><span id="line-89">     * @param type the pattern type to use (&lt;em&gt;e.g.&lt;/em&gt;, {@link #STANDARD}, {@link #EMAIL}.</span>
-<span class="source-line-no">090</span><span id="line-90">     * @return returns &lt;code&gt;true&lt;/code&gt; if valid, &lt;code&gt;false&lt;/code&gt; otherwise</span>
-<span class="source-line-no">091</span><span id="line-91">     */</span>
-<span class="source-line-no">092</span><span id="line-92">    public boolean validateNotNull( final String input, final String label, final int type ) {</span>
-<span class="source-line-no">093</span><span id="line-93">        if ( isBlank( input ) ) {</span>
-<span class="source-line-no">094</span><span id="line-94">            final ResourceBundle rb = Preferences.getBundle( m_context, InternationalizationManager.CORE_BUNDLE );</span>
-<span class="source-line-no">095</span><span id="line-95">            m_session.addMessage( m_form, MessageFormat.format( rb.getString("validate.cantbenull"), label ) );</span>
-<span class="source-line-no">096</span><span id="line-96">            return false;</span>
-<span class="source-line-no">097</span><span id="line-97">        }</span>
-<span class="source-line-no">098</span><span id="line-98">        return validate( input, label, type ) &amp;&amp; !isBlank( input );</span>
-<span class="source-line-no">099</span><span id="line-99">    }</span>
-<span class="source-line-no">100</span><span id="line-100"></span>
-<span class="source-line-no">101</span><span id="line-101">    /**</span>
-<span class="source-line-no">102</span><span id="line-102">     * Validates a string against a particular pattern type: e-mail address, standard HTML input, etc. Note that a blank or null string will</span>
-<span class="source-line-no">103</span><span id="line-103">     * always validate.</span>
-<span class="source-line-no">104</span><span id="line-104">     *</span>
-<span class="source-line-no">105</span><span id="line-105">     * @param input the string to validate</span>
-<span class="source-line-no">106</span><span id="line-106">     * @param label the label for the string or field ("E-mail address")</span>
-<span class="source-line-no">107</span><span id="line-107">     * @param type the target pattern to validate against ({@link #STANDARD}, {@link #EMAIL})</span>
-<span class="source-line-no">108</span><span id="line-108">     * @return returns &lt;code&gt;true&lt;/code&gt; if valid, &lt;code&gt;false&lt;/code&gt; otherwise</span>
-<span class="source-line-no">109</span><span id="line-109">     */</span>
-<span class="source-line-no">110</span><span id="line-110">    public boolean validate( final String input, final String label, final int type ) {</span>
-<span class="source-line-no">111</span><span id="line-111">        // If blank, it's valid</span>
-<span class="source-line-no">112</span><span id="line-112">        if ( isBlank( input ) ) {</span>
-<span class="source-line-no">113</span><span id="line-113">            return true;</span>
-<span class="source-line-no">114</span><span id="line-114">        }</span>
-<span class="source-line-no">115</span><span id="line-115"></span>
-<span class="source-line-no">116</span><span id="line-116">        final ResourceBundle rb = Preferences.getBundle( m_context, InternationalizationManager.CORE_BUNDLE );</span>
+<span class="source-line-no">052</span><span id="line-52">    // \x00-\x1f and \x7f cover every C0 control character, not just the few that used to be listed individually;</span>
+<span class="source-line-no">053</span><span id="line-53">    // escapeXml11() encodes the others as numeric character references that are themselves illegal in an XML 1.0 document.</span>
+<span class="source-line-no">054</span><span id="line-54">    static final Pattern ID_PATTERN     = Pattern.compile( "[\\x00-\\x1f\\x7f\"'&lt;&gt;;&amp;\\xff{}]" );</span>
+<span class="source-line-no">055</span><span id="line-55">    static final Pattern UNSAFE_PATTERN = Pattern.compile( "[\\x00-\\x1f\\x7f\"':&lt;&gt;\\[\\];#&amp;@\\xff{}$%\\\\]" );</span>
+<span class="source-line-no">056</span><span id="line-56"></span>
+<span class="source-line-no">057</span><span id="line-57">    private final String m_form;</span>
+<span class="source-line-no">058</span><span id="line-58">    private final Session m_session;</span>
+<span class="source-line-no">059</span><span id="line-59">    private final Context m_context;</span>
+<span class="source-line-no">060</span><span id="line-60"></span>
+<span class="source-line-no">061</span><span id="line-61">    /**</span>
+<span class="source-line-no">062</span><span id="line-62">     * Constructs a new input validator for a specific form and wiki session. When validation errors are detected, they will be added to</span>
+<span class="source-line-no">063</span><span id="line-63">     * the wiki session's messages.</span>
+<span class="source-line-no">064</span><span id="line-64">     *</span>
+<span class="source-line-no">065</span><span id="line-65">     * @param form the ID or name of the form this validator should be associated with</span>
+<span class="source-line-no">066</span><span id="line-66">     * @param context the wiki context</span>
+<span class="source-line-no">067</span><span id="line-67">     */</span>
+<span class="source-line-no">068</span><span id="line-68">    public InputValidator( final String form, final Context context ) {</span>
+<span class="source-line-no">069</span><span id="line-69">        m_form = form;</span>
+<span class="source-line-no">070</span><span id="line-70">        m_context = context;</span>
+<span class="source-line-no">071</span><span id="line-71">        m_session = context.getWikiSession();</span>
+<span class="source-line-no">072</span><span id="line-72">    }</span>
+<span class="source-line-no">073</span><span id="line-73"></span>
+<span class="source-line-no">074</span><span id="line-74">    /**</span>
+<span class="source-line-no">075</span><span id="line-75">     * Validates a string against the {@link #STANDARD} validator and additionally checks that the value is not &lt;code&gt;null&lt;/code&gt; or blank.</span>
+<span class="source-line-no">076</span><span id="line-76">     *</span>
+<span class="source-line-no">077</span><span id="line-77">     * @param input the string to validate</span>
+<span class="source-line-no">078</span><span id="line-78">     * @param label the label for the string or field ("E-mail address")</span>
+<span class="source-line-no">079</span><span id="line-79">     * @return returns &lt;code&gt;true&lt;/code&gt; if valid, &lt;code&gt;false&lt;/code&gt; otherwise</span>
+<span class="source-line-no">080</span><span id="line-80">     */</span>
+<span class="source-line-no">081</span><span id="line-81">    public boolean validateNotNull( final String input, final String label ) {</span>
+<span class="source-line-no">082</span><span id="line-82">        return validateNotNull( input, label, STANDARD );</span>
+<span class="source-line-no">083</span><span id="line-83">    }</span>
+<span class="source-line-no">084</span><span id="line-84"></span>
+<span class="source-line-no">085</span><span id="line-85">    /**</span>
+<span class="source-line-no">086</span><span id="line-86">     * Validates a string against a particular pattern type and additionally checks that the value is not &lt;code&gt;null&lt;/code&gt; or blank.</span>
+<span class="source-line-no">087</span><span id="line-87">     * Delegates to {@link #validate(String, String, int)}.</span>
+<span class="source-line-no">088</span><span id="line-88">     *</span>
+<span class="source-line-no">089</span><span id="line-89">     * @param input the string to validate</span>
+<span class="source-line-no">090</span><span id="line-90">     * @param label the label for the string or field ("E-mail address")</span>
+<span class="source-line-no">091</span><span id="line-91">     * @param type the pattern type to use (&lt;em&gt;e.g.&lt;/em&gt;, {@link #STANDARD}, {@link #EMAIL}.</span>
+<span class="source-line-no">092</span><span id="line-92">     * @return returns &lt;code&gt;true&lt;/code&gt; if valid, &lt;code&gt;false&lt;/code&gt; otherwise</span>
+<span class="source-line-no">093</span><span id="line-93">     */</span>
+<span class="source-line-no">094</span><span id="line-94">    public boolean validateNotNull( final String input, final String label, final int type ) {</span>
+<span class="source-line-no">095</span><span id="line-95">        if ( isBlank( input ) ) {</span>
+<span class="source-line-no">096</span><span id="line-96">            final ResourceBundle rb = Preferences.getBundle( m_context, InternationalizationManager.CORE_BUNDLE );</span>
+<span class="source-line-no">097</span><span id="line-97">            m_session.addMessage( m_form, MessageFormat.format( rb.getString("validate.cantbenull"), label ) );</span>
+<span class="source-line-no">098</span><span id="line-98">            return false;</span>
+<span class="source-line-no">099</span><span id="line-99">        }</span>
+<span class="source-line-no">100</span><span id="line-100">        return validate( input, label, type ) &amp;&amp; !isBlank( input );</span>
+<span class="source-line-no">101</span><span id="line-101">    }</span>
+<span class="source-line-no">102</span><span id="line-102"></span>
+<span class="source-line-no">103</span><span id="line-103">    /**</span>
+<span class="source-line-no">104</span><span id="line-104">     * Validates a string against a particular pattern type: e-mail address, standard HTML input, etc. Note that a blank or null string will</span>
+<span class="source-line-no">105</span><span id="line-105">     * always validate.</span>
+<span class="source-line-no">106</span><span id="line-106">     *</span>
+<span class="source-line-no">107</span><span id="line-107">     * @param input the string to validate</span>
+<span class="source-line-no">108</span><span id="line-108">     * @param label the label for the string or field ("E-mail address")</span>
+<span class="source-line-no">109</span><span id="line-109">     * @param type the target pattern to validate against ({@link #STANDARD}, {@link #EMAIL})</span>
+<span class="source-line-no">110</span><span id="line-110">     * @return returns &lt;code&gt;true&lt;/code&gt; if valid, &lt;code&gt;false&lt;/code&gt; otherwise</span>
+<span class="source-line-no">111</span><span id="line-111">     */</span>
+<span class="source-line-no">112</span><span id="line-112">    public boolean validate( final String input, final String label, final int type ) {</span>
+<span class="source-line-no">113</span><span id="line-113">        // If blank, it's valid</span>
+<span class="source-line-no">114</span><span id="line-114">        if ( isBlank( input ) ) {</span>
+<span class="source-line-no">115</span><span id="line-115">            return true;</span>
+<span class="source-line-no">116</span><span id="line-116">        }</span>
 <span class="source-line-no">117</span><span id="line-117"></span>
-<span class="source-line-no">118</span><span id="line-118">        // Otherwise, see if it matches the pattern for the target type</span>
-<span class="source-line-no">119</span><span id="line-119">        final Matcher matcher;</span>
-<span class="source-line-no">120</span><span id="line-120">        final boolean valid;</span>
-<span class="source-line-no">121</span><span id="line-121">        switch( type ) {</span>
-<span class="source-line-no">122</span><span id="line-122">        case STANDARD:</span>
-<span class="source-line-no">123</span><span id="line-123">            matcher = UNSAFE_PATTERN.matcher( input );</span>
-<span class="source-line-no">124</span><span id="line-124">            valid = !matcher.find();</span>
-<span class="source-line-no">125</span><span id="line-125">            if ( !valid ) {</span>
-<span class="source-line-no">126</span><span id="line-126">                // MessageTag already invokes replaceEntities()</span>
-<span class="source-line-no">127</span><span id="line-127">                // Object[] args = { label, "&amp;quot;&amp;#39;&amp;lt;&amp;gt;;&amp;amp;[]#\\@{}%$" };</span>
-<span class="source-line-no">128</span><span id="line-128">                final Object[] args = { label, "'\"&lt;&gt;;&amp;[]#\\@{}%$" };</span>
-<span class="source-line-no">129</span><span id="line-129">                m_session.addMessage( m_form, MessageFormat.format( rb.getString( "validate.unsafechars" ), args ) );</span>
-<span class="source-line-no">130</span><span id="line-130">            }</span>
-<span class="source-line-no">131</span><span id="line-131">            return valid;</span>
-<span class="source-line-no">132</span><span id="line-132">        case EMAIL:</span>
-<span class="source-line-no">133</span><span id="line-133">            valid = EmailValidator.getInstance().isValid(input);</span>
-<span class="source-line-no">134</span><span id="line-134">            if ( !valid ) {</span>
-<span class="source-line-no">135</span><span id="line-135">                final Object[] args = { label };</span>
-<span class="source-line-no">136</span><span id="line-136">                m_session.addMessage( m_form, MessageFormat.format( rb.getString( "validate.invalidemail" ), args ) );</span>
-<span class="source-line-no">137</span><span id="line-137">            }</span>
-<span class="source-line-no">138</span><span id="line-138">            return valid;</span>
-<span class="source-line-no">139</span><span id="line-139">        case ID:</span>
-<span class="source-line-no">140</span><span id="line-140">            matcher = ID_PATTERN.matcher( input );</span>
-<span class="source-line-no">141</span><span id="line-141">            valid = !matcher.find();</span>
-<span class="source-line-no">142</span><span id="line-142">            if ( !valid ) {</span>
-<span class="source-line-no">143</span><span id="line-143">                // MessageTag already invokes replaceEntities()</span>
-<span class="source-line-no">144</span><span id="line-144">                // Object[] args = { label, "&amp;quot;&amp;#39;&amp;lt;&amp;gt;;&amp;amp;{}" };</span>
-<span class="source-line-no">145</span><span id="line-145">                final Object[] args = { label, "'\"&lt;&gt;;&amp;{}" };</span>
-<span class="source-line-no">146</span><span id="line-146">                m_session.addMessage( m_form, MessageFormat.format( rb.getString( "validate.unsafechars" ), args ) );</span>
-<span class="source-line-no">147</span><span id="line-147">            }</span>
-<span class="source-line-no">148</span><span id="line-148">            return valid;</span>
-<span class="source-line-no">149</span><span id="line-149">         default:</span>
-<span class="source-line-no">150</span><span id="line-150">             break;</span>
-<span class="source-line-no">151</span><span id="line-151">        }</span>
-<span class="source-line-no">152</span><span id="line-152">        throw new IllegalArgumentException( "Invalid input type." );</span>
-<span class="source-line-no">153</span><span id="line-153">    }</span>
-<span class="source-line-no">154</span><span id="line-154"></span>
-<span class="source-line-no">155</span><span id="line-155">    /**</span>
-<span class="source-line-no">156</span><span id="line-156">     * Returns &lt;code&gt;true&lt;/code&gt; if a supplied string is null or blank</span>
-<span class="source-line-no">157</span><span id="line-157">     *</span>
-<span class="source-line-no">158</span><span id="line-158">     * @param input the string to check</span>
-<span class="source-line-no">159</span><span id="line-159">     * @return &lt;code&gt;true&lt;/code&gt; if &lt;code&gt;null&lt;/code&gt; or blank (zero-length); &lt;code&gt;false&lt;/code&gt; otherwise</span>
-<span class="source-line-no">160</span><span id="line-160">     */</span>
-<span class="source-line-no">161</span><span id="line-161">    public static boolean isBlank( final String input ) {</span>
-<span class="source-line-no">162</span><span id="line-162">        return input == null || input.trim().isEmpty();</span>
-<span class="source-line-no">163</span><span id="line-163">    }</span>
-<span class="source-line-no">164</span><span id="line-164"></span>
-<span class="source-line-no">165</span><span id="line-165">}</span>
+<span class="source-line-no">118</span><span id="line-118">        final ResourceBundle rb = Preferences.getBundle( m_context, InternationalizationManager.CORE_BUNDLE );</span>
+<span class="source-line-no">119</span><span id="line-119"></span>
+<span class="source-line-no">120</span><span id="line-120">        // Otherwise, see if it matches the pattern for the target type</span>
+<span class="source-line-no">121</span><span id="line-121">        final Matcher matcher;</span>
+<span class="source-line-no">122</span><span id="line-122">        final boolean valid;</span>
+<span class="source-line-no">123</span><span id="line-123">        switch( type ) {</span>
+<span class="source-line-no">124</span><span id="line-124">        case STANDARD:</span>
+<span class="source-line-no">125</span><span id="line-125">            matcher = UNSAFE_PATTERN.matcher( input );</span>
+<span class="source-line-no">126</span><span id="line-126">            valid = !matcher.find();</span>
+<span class="source-line-no">127</span><span id="line-127">            if ( !valid ) {</span>
+<span class="source-line-no">128</span><span id="line-128">                // MessageTag already invokes replaceEntities()</span>
+<span class="source-line-no">129</span><span id="line-129">                // Object[] args = { label, "&amp;quot;&amp;#39;&amp;lt;&amp;gt;;&amp;amp;[]#\\@{}%$" };</span>
+<span class="source-line-no">130</span><span id="line-130">                final Object[] args = { label, "'\"&lt;&gt;;&amp;[]#\\@{}%$" };</span>
+<span class="source-line-no">131</span><span id="line-131">                m_session.addMessage( m_form, MessageFormat.format( rb.getString( "validate.unsafechars" ), args ) );</span>
+<span class="source-line-no">132</span><span id="line-132">            }</span>
+<span class="source-line-no">133</span><span id="line-133">            return valid;</span>
+<span class="source-line-no">134</span><span id="line-134">        case EMAIL:</span>
+<span class="source-line-no">135</span><span id="line-135">            valid = EmailValidator.getInstance().isValid(input);</span>
+<span class="source-line-no">136</span><span id="line-136">            if ( !valid ) {</span>
+<span class="source-line-no">137</span><span id="line-137">                final Object[] args = { label };</span>
+<span class="source-line-no">138</span><span id="line-138">                m_session.addMessage( m_form, MessageFormat.format( rb.getString( "validate.invalidemail" ), args ) );</span>
+<span class="source-line-no">139</span><span id="line-139">            }</span>
+<span class="source-line-no">140</span><span id="line-140">            return valid;</span>
+<span class="source-line-no">141</span><span id="line-141">        case ID:</span>
+<span class="source-line-no">142</span><span id="line-142">            matcher = ID_PATTERN.matcher( input );</span>
+<span class="source-line-no">143</span><span id="line-143">            valid = !matcher.find();</span>
+<span class="source-line-no">144</span><span id="line-144">            if ( !valid ) {</span>
+<span class="source-line-no">145</span><span id="line-145">                // MessageTag already invokes replaceEntities()</span>
+<span class="source-line-no">146</span><span id="line-146">                // Object[] args = { label, "&amp;quot;&amp;#39;&amp;lt;&amp;gt;;&amp;amp;{}" };</span>
+<span class="source-line-no">147</span><span id="line-147">                final Object[] args = { label, "'\"&lt;&gt;;&amp;{}" };</span>
+<span class="source-line-no">148</span><span id="line-148">                m_session.addMessage( m_form, MessageFormat.format( rb.getString( "validate.unsafechars" ), args ) );</span>
+<span class="source-line-no">149</span><span id="line-149">            }</span>
+<span class="source-line-no">150</span><span id="line-150">            return valid;</span>
+<span class="source-line-no">151</span><span id="line-151">         default:</span>
+<span class="source-line-no">152</span><span id="line-152">             break;</span>
+<span class="source-line-no">153</span><span id="line-153">        }</span>
+<span class="source-line-no">154</span><span id="line-154">        throw new IllegalArgumentException( "Invalid input type." );</span>
+<span class="source-line-no">155</span><span id="line-155">    }</span>
+<span class="source-line-no">156</span><span id="line-156"></span>
+<span class="source-line-no">157</span><span id="line-157">    /**</span>
+<span class="source-line-no">158</span><span id="line-158">     * Returns &lt;code&gt;true&lt;/code&gt; if a supplied string is null or blank</span>
+<span class="source-line-no">159</span><span id="line-159">     *</span>
+<span class="source-line-no">160</span><span id="line-160">     * @param input the string to check</span>
+<span class="source-line-no">161</span><span id="line-161">     * @return &lt;code&gt;true&lt;/code&gt; if &lt;code&gt;null&lt;/code&gt; or blank (zero-length); &lt;code&gt;false&lt;/code&gt; otherwise</span>
+<span class="source-line-no">162</span><span id="line-162">     */</span>
+<span class="source-line-no">163</span><span id="line-163">    public static boolean isBlank( final String input ) {</span>
+<span class="source-line-no">164</span><span id="line-164">        return input == null || input.trim().isEmpty();</span>
+<span class="source-line-no">165</span><span id="line-165">    }</span>
+<span class="source-line-no">166</span><span id="line-166"></span>
+<span class="source-line-no">167</span><span id="line-167">}</span>
 
 
 
