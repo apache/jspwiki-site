@@ -5,7 +5,14 @@ type=page
 ~~~~~~
 
 ## Project News
-
+  * **21-Dec-2026:** Official [Apache JSPWiki 2.12.7 release][] is out!
+  
+  * **18-Dec-2026:** Official [Apache JSPWiki 3.0.2 release][] is out!
+  
+  * **27-Nov-2026:** Official [Apache JSPWiki 2.12.6 release][] is out!
+  
+  * **11-Nov-2026:** Official [Apache JSPWiki 3.0.1 release][] is out!
+  
   * **22-Aug-2026:** Official [Apache JSPWiki 3.0.0 release][] is out!
   
   * **22-Aug-2026:** Official [Apache JSPWiki 2.12.5 release][] is out!
