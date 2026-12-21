@@ -19,6 +19,11 @@ If you want to build directly from the sources, please check the [Get and Build 
 
 **Release Index**
 
+* **21-Dec-2026**: released version <a class="external" href="https://jspwiki-wiki.apache.org/Wiki.jsp?page=NewIn2.12">2.12.6</a>. This release fixes the following issues:
+https://issues.apache.org/jira/secure/ReleaseNote.jspa?version=12357958&styleName=&projectId=12310732
+<strong><a class="external" href="https://www.apache.org/dyn/closer.lua/jspwiki/2.12.7/sources/jspwiki-builder-2.12.7-source-release.zip">source</a></strong> | <strong><a class="external" href="https://downloads.apache.org/jspwiki/2.12.7/sources/jspwiki-builder-2.12.7-source-release.zip.sha512">checksum</a></strong> | <strong><a class="external" href="https://downloads.apache.org/jspwiki/2.12.7/sources/jspwiki-builder-2.12.7-source-release.zip.asc">signature</a></strong>
+
+
 * **18-Dec-2026**: released version <a class="external" href="https://issues.apache.org/jira/secure/ReleaseNote.jspa?version=12357847&styleName=&projectId=12310732">3.0.2</a>. This release fixes the following issues:
 https://issues.apache.org/jira/secure/ReleaseNote.jspa?version=12357847&styleName=&projectId=12310732
 <strong><a class="external" href="https://www.apache.org/dyn/closer.lua/jspwiki/3.0.2/sources/jspwiki-builder-3.0.2-source-release.zip">source</a></strong> | <strong><a class="external" href="https://downloads.apache.org/jspwiki/3.0.2/sources/jspwiki-builder-3.0.2-source-release.zip.sha512">checksum</a></strong> | <strong><a class="external" href="https://downloads.apache.org/jspwiki/3.0.2/sources/jspwiki-builder-3.0.2-source-release.zip.asc">signature</a></strong>
