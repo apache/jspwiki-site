@@ -27,6 +27,11 @@ You can see who is using [JSPWiki today][], and the [WikiMatrix][] page shows yo
 JSPWiki is open-source software that is released under the Apache Public License. [https://jspwiki-wiki.apache.org]() serves as the platform for project collaboration. The JSPWiki community welcomes any help with the project. You don't need to be a software developer to get involved -- there are many other ways to contribute. See the [Getting Involved][] page for more details. 
 
 ## Project status
+
+  * **28-Dec-2026:** Official [Apache JSPWiki 3.0.3 release][] is out!
+
+  * **28-Dec-2026:** Official [Apache JSPWiki 2.12.8 release][] is out!
+
   * **21-Dec-2026:** Official [Apache JSPWiki 2.12.7 release][] is out!
   
   * **18-Dec-2026:** Official [Apache JSPWiki 3.0.2 release][] is out!
