@@ -757,209 +757,211 @@
 <span class="source-line-no">744</span><span id="line-744">        if( c != null ) {</span>
 <span class="source-line-no">745</span><span id="line-745">            for( final String key : c ) {</span>
 <span class="source-line-no">746</span><span id="line-746">                final Collection&lt; ? &gt; dref = m_referredBy.get( key );</span>
-<span class="source-line-no">747</span><span id="line-747">                dref.remove( pagename );</span>
-<span class="source-line-no">748</span><span id="line-748">            }</span>
-<span class="source-line-no">749</span><span id="line-749">        }</span>
-<span class="source-line-no">750</span><span id="line-750"></span>
-<span class="source-line-no">751</span><span id="line-751">        //  Finally, remove direct references.</span>
-<span class="source-line-no">752</span><span id="line-752">        m_referredBy.remove( pagename );</span>
-<span class="source-line-no">753</span><span id="line-753">        m_refersTo.remove( pagename );</span>
-<span class="source-line-no">754</span><span id="line-754">    }</span>
-<span class="source-line-no">755</span><span id="line-755"></span>
-<span class="source-line-no">756</span><span id="line-756"></span>
-<span class="source-line-no">757</span><span id="line-757">    /**</span>
-<span class="source-line-no">758</span><span id="line-758">     *  Finds all unreferenced pages. This requires a linear scan through m_referredBy to locate keys with null or empty values.</span>
-<span class="source-line-no">759</span><span id="line-759">     *</span>
-<span class="source-line-no">760</span><span id="line-760">     *  @return The Collection of Strings</span>
-<span class="source-line-no">761</span><span id="line-761">     */</span>
-<span class="source-line-no">762</span><span id="line-762">    @Override</span>
-<span class="source-line-no">763</span><span id="line-763">    public Collection&lt; String &gt; findUnreferenced() {</span>
-<span class="source-line-no">764</span><span id="line-764">        final ArrayList&lt; String &gt; unref = new ArrayList&lt;&gt;();</span>
-<span class="source-line-no">765</span><span id="line-765">        for( final String key : m_referredBy.keySet() ) {</span>
-<span class="source-line-no">766</span><span id="line-766">            final Set&lt; ? &gt; refs = getReferenceList( m_referredBy, key );</span>
-<span class="source-line-no">767</span><span id="line-767">            if( refs == null || refs.isEmpty() ) {</span>
-<span class="source-line-no">768</span><span id="line-768">                unref.add( key );</span>
-<span class="source-line-no">769</span><span id="line-769">            }</span>
-<span class="source-line-no">770</span><span id="line-770">        }</span>
-<span class="source-line-no">771</span><span id="line-771"></span>
-<span class="source-line-no">772</span><span id="line-772">        return unref;</span>
-<span class="source-line-no">773</span><span id="line-773">    }</span>
-<span class="source-line-no">774</span><span id="line-774"></span>
-<span class="source-line-no">775</span><span id="line-775"></span>
-<span class="source-line-no">776</span><span id="line-776">    /**</span>
-<span class="source-line-no">777</span><span id="line-777">     * Finds all references to non-existant pages. This requires a linear scan through m_refersTo values; each value</span>
-<span class="source-line-no">778</span><span id="line-778">     * must have a corresponding key entry in the reference Maps, otherwise such a page has never been created.</span>
-<span class="source-line-no">779</span><span id="line-779">     * &lt;P&gt;</span>
-<span class="source-line-no">780</span><span id="line-780">     * Returns a Collection containing Strings of unreferenced page names. Each non-existant page name is shown only</span>
-<span class="source-line-no">781</span><span id="line-781">     * once - we don't return information on who referred to it.</span>
-<span class="source-line-no">782</span><span id="line-782">     *</span>
-<span class="source-line-no">783</span><span id="line-783">     * @return A Collection of Strings</span>
-<span class="source-line-no">784</span><span id="line-784">     */</span>
-<span class="source-line-no">785</span><span id="line-785">    @Override</span>
-<span class="source-line-no">786</span><span id="line-786">    public Collection&lt; String &gt; findUncreated() {</span>
-<span class="source-line-no">787</span><span id="line-787">        final TreeSet&lt; String &gt; uncreated;</span>
-<span class="source-line-no">788</span><span id="line-788"></span>
-<span class="source-line-no">789</span><span id="line-789">        // Go through m_refersTo values and check that m_refersTo has the corresponding keys.</span>
-<span class="source-line-no">790</span><span id="line-790">        // We want to reread the code to make sure our HashMaps are in sync...</span>
-<span class="source-line-no">791</span><span id="line-791">        final Collection&lt; Collection&lt; String &gt; &gt; allReferences = m_refersTo.values();</span>
-<span class="source-line-no">792</span><span id="line-792">        uncreated = allReferences.stream().filter(Objects::nonNull).flatMap(Collection::stream).filter(aReference -&gt; !m_engine.getManager(PageManager.class).wikiPageExists(aReference)).collect(Collectors.toCollection(TreeSet::new));</span>
-<span class="source-line-no">793</span><span id="line-793"></span>
-<span class="source-line-no">794</span><span id="line-794">        return uncreated;</span>
-<span class="source-line-no">795</span><span id="line-795">    }</span>
-<span class="source-line-no">796</span><span id="line-796"></span>
-<span class="source-line-no">797</span><span id="line-797">    /**</span>
-<span class="source-line-no">798</span><span id="line-798">     *  Searches for the given page in the given Map, and returns the set of references. This method also takes care of</span>
-<span class="source-line-no">799</span><span id="line-799">     *  English plural matching.</span>
-<span class="source-line-no">800</span><span id="line-800">     *</span>
-<span class="source-line-no">801</span><span id="line-801">     *  @param coll The Map to search in</span>
-<span class="source-line-no">802</span><span id="line-802">     *  @param pagename The name to find.</span>
-<span class="source-line-no">803</span><span id="line-803">     *  @return The references list.</span>
-<span class="source-line-no">804</span><span id="line-804">     */</span>
-<span class="source-line-no">805</span><span id="line-805">    private &lt; T &gt; Set&lt; T &gt; getReferenceList( final Map&lt; String, Set&lt; T &gt; &gt; coll, final String pagename ) {</span>
-<span class="source-line-no">806</span><span id="line-806">        Set&lt; T &gt; refs = coll.get( pagename );</span>
-<span class="source-line-no">807</span><span id="line-807"></span>
-<span class="source-line-no">808</span><span id="line-808">        if( m_matchEnglishPlurals ) {</span>
-<span class="source-line-no">809</span><span id="line-809">            //  We'll add also matches from the "other" page.</span>
-<span class="source-line-no">810</span><span id="line-810">            final Set&lt; T &gt; refs2;</span>
-<span class="source-line-no">811</span><span id="line-811"></span>
-<span class="source-line-no">812</span><span id="line-812">            if( pagename.endsWith( "s" ) ) {</span>
-<span class="source-line-no">813</span><span id="line-813">                refs2 = coll.get( pagename.substring( 0, pagename.length() - 1 ) );</span>
-<span class="source-line-no">814</span><span id="line-814">            } else {</span>
-<span class="source-line-no">815</span><span id="line-815">                refs2 = coll.get( pagename + "s" );</span>
-<span class="source-line-no">816</span><span id="line-816">            }</span>
-<span class="source-line-no">817</span><span id="line-817"></span>
-<span class="source-line-no">818</span><span id="line-818">            if( refs2 != null ) {</span>
-<span class="source-line-no">819</span><span id="line-819">                if( refs != null ) {</span>
-<span class="source-line-no">820</span><span id="line-820">                    refs.addAll( refs2 );</span>
-<span class="source-line-no">821</span><span id="line-821">                } else {</span>
-<span class="source-line-no">822</span><span id="line-822">                    refs = refs2;</span>
-<span class="source-line-no">823</span><span id="line-823">                }</span>
-<span class="source-line-no">824</span><span id="line-824">            }</span>
-<span class="source-line-no">825</span><span id="line-825">        }</span>
-<span class="source-line-no">826</span><span id="line-826">        return refs;</span>
-<span class="source-line-no">827</span><span id="line-827">    }</span>
-<span class="source-line-no">828</span><span id="line-828"></span>
-<span class="source-line-no">829</span><span id="line-829">    /**</span>
-<span class="source-line-no">830</span><span id="line-830">     * Find all pages that refer to this page. Returns null if the page does not exist or is not referenced at all,</span>
-<span class="source-line-no">831</span><span id="line-831">     * otherwise returns a collection containing page names (String) that refer to this one.</span>
-<span class="source-line-no">832</span><span id="line-832">     * &lt;p&gt;</span>
-<span class="source-line-no">833</span><span id="line-833">     * @param pagename The page to find referrers for.</span>
-<span class="source-line-no">834</span><span id="line-834">     * @return A Set of Strings.  May return null, if the page does not exist, or if it has no references.</span>
-<span class="source-line-no">835</span><span id="line-835">     */</span>
-<span class="source-line-no">836</span><span id="line-836">    @Override</span>
-<span class="source-line-no">837</span><span id="line-837">    public Set&lt; String &gt; findReferrers( final String pagename ) {</span>
-<span class="source-line-no">838</span><span id="line-838">        final Set&lt; String &gt; refs = getReferenceList( m_referredBy, pagename );</span>
-<span class="source-line-no">839</span><span id="line-839">        if( refs == null || refs.isEmpty() ) {</span>
-<span class="source-line-no">840</span><span id="line-840">            return null;</span>
-<span class="source-line-no">841</span><span id="line-841">        }</span>
-<span class="source-line-no">842</span><span id="line-842"></span>
-<span class="source-line-no">843</span><span id="line-843">        return refs;</span>
-<span class="source-line-no">844</span><span id="line-844">    }</span>
-<span class="source-line-no">845</span><span id="line-845"></span>
-<span class="source-line-no">846</span><span id="line-846">    /**</span>
-<span class="source-line-no">847</span><span id="line-847">     *  Returns all pages that refer to this page.  Note that this method returns an unmodifiable Map, which may be abruptly changed.</span>
-<span class="source-line-no">848</span><span id="line-848">     *  So any access to any iterator may result in a ConcurrentModificationException.</span>
-<span class="source-line-no">849</span><span id="line-849">     *  &lt;p&gt;</span>
-<span class="source-line-no">850</span><span id="line-850">     *  The advantages of using this method over findReferrers() is that it is very fast, as it does not create a new object.</span>
-<span class="source-line-no">851</span><span id="line-851">     *  The disadvantages are that it does not do any mapping between plural names, and you may end up getting a</span>
-<span class="source-line-no">852</span><span id="line-852">     *  ConcurrentModificationException.</span>
-<span class="source-line-no">853</span><span id="line-853">     *</span>
-<span class="source-line-no">854</span><span id="line-854">     * @param pageName Page name to query.</span>
-<span class="source-line-no">855</span><span id="line-855">     * @return A Set of Strings containing the names of all the pages that refer to this page.  May return null, if the page does</span>
-<span class="source-line-no">856</span><span id="line-856">     *         not exist or has not been indexed yet.</span>
-<span class="source-line-no">857</span><span id="line-857">     * @since 2.2.33</span>
-<span class="source-line-no">858</span><span id="line-858">     */</span>
-<span class="source-line-no">859</span><span id="line-859">    @Override</span>
-<span class="source-line-no">860</span><span id="line-860">    public Set&lt; String &gt; findReferredBy( final String pageName ) {</span>
-<span class="source-line-no">861</span><span id="line-861">        return m_unmutableReferredBy.get( getFinalPageName(pageName) );</span>
-<span class="source-line-no">862</span><span id="line-862">    }</span>
-<span class="source-line-no">863</span><span id="line-863"></span>
-<span class="source-line-no">864</span><span id="line-864">    /**</span>
-<span class="source-line-no">865</span><span id="line-865">     *  Returns all pages that this page refers to.  You can use this as a quick way of getting the links from a page, but note</span>
-<span class="source-line-no">866</span><span id="line-866">     *  that it does not link any InterWiki, image, or external links.  It does contain attachments, though.</span>
-<span class="source-line-no">867</span><span id="line-867">     *  &lt;p&gt;</span>
-<span class="source-line-no">868</span><span id="line-868">     *  The Collection returned is unmutable, so you cannot change it.  It does reflect the current status and thus is a live</span>
-<span class="source-line-no">869</span><span id="line-869">     *  object.  So, if you are using any kind of an iterator on it, be prepared for ConcurrentModificationExceptions.</span>
-<span class="source-line-no">870</span><span id="line-870">     *  &lt;p&gt;</span>
-<span class="source-line-no">871</span><span id="line-871">     *  The returned value is a Collection, because a page may refer to another page multiple times.</span>
-<span class="source-line-no">872</span><span id="line-872">     *</span>
-<span class="source-line-no">873</span><span id="line-873">     * @param pageName Page name to query</span>
-<span class="source-line-no">874</span><span id="line-874">     * @return A Collection of Strings containing the names of the pages that this page refers to. May return null, if the page</span>
-<span class="source-line-no">875</span><span id="line-875">     *         does not exist or has not been indexed yet.</span>
-<span class="source-line-no">876</span><span id="line-876">     * @since 2.2.33</span>
-<span class="source-line-no">877</span><span id="line-877">     */</span>
-<span class="source-line-no">878</span><span id="line-878">    @Override</span>
-<span class="source-line-no">879</span><span id="line-879">    public Collection&lt; String &gt; findRefersTo( final String pageName ) {</span>
-<span class="source-line-no">880</span><span id="line-880">        return m_unmutableRefersTo.get( getFinalPageName( pageName ) );</span>
-<span class="source-line-no">881</span><span id="line-881">    }</span>
-<span class="source-line-no">882</span><span id="line-882"></span>
-<span class="source-line-no">883</span><span id="line-883">    /**</span>
-<span class="source-line-no">884</span><span id="line-884">     * This 'deepHashCode' can be used to determine if there were any modifications made to the underlying to and by maps of the</span>
-<span class="source-line-no">885</span><span id="line-885">     * ReferenceManager. The maps of the ReferenceManager are not synchronized, so someone could add/remove entries in them while the</span>
-<span class="source-line-no">886</span><span id="line-886">     * hashCode is being computed.</span>
-<span class="source-line-no">887</span><span id="line-887">     * This method traps and retries if a concurrent modification occurs.</span>
-<span class="source-line-no">888</span><span id="line-888">     *</span>
-<span class="source-line-no">889</span><span id="line-889">     * @return Sum of the hashCodes for the 'to' and 'by' maps of the ReferenceManager</span>
-<span class="source-line-no">890</span><span id="line-890">     * @since 2.3.24</span>
-<span class="source-line-no">891</span><span id="line-891">     */</span>
-<span class="source-line-no">892</span><span id="line-892">    //</span>
-<span class="source-line-no">893</span><span id="line-893">    //   TODO: It is unnecessary to calculate the hashcode; it should be calculated only when the hashmaps are changed.  This is slow.</span>
+<span class="source-line-no">747</span><span id="line-747">                if( dref != null ) {</span>
+<span class="source-line-no">748</span><span id="line-748">                    dref.remove( pagename );</span>
+<span class="source-line-no">749</span><span id="line-749">                }</span>
+<span class="source-line-no">750</span><span id="line-750">            }</span>
+<span class="source-line-no">751</span><span id="line-751">        }</span>
+<span class="source-line-no">752</span><span id="line-752"></span>
+<span class="source-line-no">753</span><span id="line-753">        //  Finally, remove direct references.</span>
+<span class="source-line-no">754</span><span id="line-754">        m_referredBy.remove( pagename );</span>
+<span class="source-line-no">755</span><span id="line-755">        m_refersTo.remove( pagename );</span>
+<span class="source-line-no">756</span><span id="line-756">    }</span>
+<span class="source-line-no">757</span><span id="line-757"></span>
+<span class="source-line-no">758</span><span id="line-758"></span>
+<span class="source-line-no">759</span><span id="line-759">    /**</span>
+<span class="source-line-no">760</span><span id="line-760">     *  Finds all unreferenced pages. This requires a linear scan through m_referredBy to locate keys with null or empty values.</span>
+<span class="source-line-no">761</span><span id="line-761">     *</span>
+<span class="source-line-no">762</span><span id="line-762">     *  @return The Collection of Strings</span>
+<span class="source-line-no">763</span><span id="line-763">     */</span>
+<span class="source-line-no">764</span><span id="line-764">    @Override</span>
+<span class="source-line-no">765</span><span id="line-765">    public Collection&lt; String &gt; findUnreferenced() {</span>
+<span class="source-line-no">766</span><span id="line-766">        final ArrayList&lt; String &gt; unref = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">767</span><span id="line-767">        for( final String key : m_referredBy.keySet() ) {</span>
+<span class="source-line-no">768</span><span id="line-768">            final Set&lt; ? &gt; refs = getReferenceList( m_referredBy, key );</span>
+<span class="source-line-no">769</span><span id="line-769">            if( refs == null || refs.isEmpty() ) {</span>
+<span class="source-line-no">770</span><span id="line-770">                unref.add( key );</span>
+<span class="source-line-no">771</span><span id="line-771">            }</span>
+<span class="source-line-no">772</span><span id="line-772">        }</span>
+<span class="source-line-no">773</span><span id="line-773"></span>
+<span class="source-line-no">774</span><span id="line-774">        return unref;</span>
+<span class="source-line-no">775</span><span id="line-775">    }</span>
+<span class="source-line-no">776</span><span id="line-776"></span>
+<span class="source-line-no">777</span><span id="line-777"></span>
+<span class="source-line-no">778</span><span id="line-778">    /**</span>
+<span class="source-line-no">779</span><span id="line-779">     * Finds all references to non-existant pages. This requires a linear scan through m_refersTo values; each value</span>
+<span class="source-line-no">780</span><span id="line-780">     * must have a corresponding key entry in the reference Maps, otherwise such a page has never been created.</span>
+<span class="source-line-no">781</span><span id="line-781">     * &lt;P&gt;</span>
+<span class="source-line-no">782</span><span id="line-782">     * Returns a Collection containing Strings of unreferenced page names. Each non-existant page name is shown only</span>
+<span class="source-line-no">783</span><span id="line-783">     * once - we don't return information on who referred to it.</span>
+<span class="source-line-no">784</span><span id="line-784">     *</span>
+<span class="source-line-no">785</span><span id="line-785">     * @return A Collection of Strings</span>
+<span class="source-line-no">786</span><span id="line-786">     */</span>
+<span class="source-line-no">787</span><span id="line-787">    @Override</span>
+<span class="source-line-no">788</span><span id="line-788">    public Collection&lt; String &gt; findUncreated() {</span>
+<span class="source-line-no">789</span><span id="line-789">        final TreeSet&lt; String &gt; uncreated;</span>
+<span class="source-line-no">790</span><span id="line-790"></span>
+<span class="source-line-no">791</span><span id="line-791">        // Go through m_refersTo values and check that m_refersTo has the corresponding keys.</span>
+<span class="source-line-no">792</span><span id="line-792">        // We want to reread the code to make sure our HashMaps are in sync...</span>
+<span class="source-line-no">793</span><span id="line-793">        final Collection&lt; Collection&lt; String &gt; &gt; allReferences = m_refersTo.values();</span>
+<span class="source-line-no">794</span><span id="line-794">        uncreated = allReferences.stream().filter(Objects::nonNull).flatMap(Collection::stream).filter(aReference -&gt; !m_engine.getManager(PageManager.class).wikiPageExists(aReference)).collect(Collectors.toCollection(TreeSet::new));</span>
+<span class="source-line-no">795</span><span id="line-795"></span>
+<span class="source-line-no">796</span><span id="line-796">        return uncreated;</span>
+<span class="source-line-no">797</span><span id="line-797">    }</span>
+<span class="source-line-no">798</span><span id="line-798"></span>
+<span class="source-line-no">799</span><span id="line-799">    /**</span>
+<span class="source-line-no">800</span><span id="line-800">     *  Searches for the given page in the given Map, and returns the set of references. This method also takes care of</span>
+<span class="source-line-no">801</span><span id="line-801">     *  English plural matching.</span>
+<span class="source-line-no">802</span><span id="line-802">     *</span>
+<span class="source-line-no">803</span><span id="line-803">     *  @param coll The Map to search in</span>
+<span class="source-line-no">804</span><span id="line-804">     *  @param pagename The name to find.</span>
+<span class="source-line-no">805</span><span id="line-805">     *  @return The references list.</span>
+<span class="source-line-no">806</span><span id="line-806">     */</span>
+<span class="source-line-no">807</span><span id="line-807">    private &lt; T &gt; Set&lt; T &gt; getReferenceList( final Map&lt; String, Set&lt; T &gt; &gt; coll, final String pagename ) {</span>
+<span class="source-line-no">808</span><span id="line-808">        Set&lt; T &gt; refs = coll.get( pagename );</span>
+<span class="source-line-no">809</span><span id="line-809"></span>
+<span class="source-line-no">810</span><span id="line-810">        if( m_matchEnglishPlurals ) {</span>
+<span class="source-line-no">811</span><span id="line-811">            //  We'll add also matches from the "other" page.</span>
+<span class="source-line-no">812</span><span id="line-812">            final Set&lt; T &gt; refs2;</span>
+<span class="source-line-no">813</span><span id="line-813"></span>
+<span class="source-line-no">814</span><span id="line-814">            if( pagename.endsWith( "s" ) ) {</span>
+<span class="source-line-no">815</span><span id="line-815">                refs2 = coll.get( pagename.substring( 0, pagename.length() - 1 ) );</span>
+<span class="source-line-no">816</span><span id="line-816">            } else {</span>
+<span class="source-line-no">817</span><span id="line-817">                refs2 = coll.get( pagename + "s" );</span>
+<span class="source-line-no">818</span><span id="line-818">            }</span>
+<span class="source-line-no">819</span><span id="line-819"></span>
+<span class="source-line-no">820</span><span id="line-820">            if( refs2 != null ) {</span>
+<span class="source-line-no">821</span><span id="line-821">                if( refs != null ) {</span>
+<span class="source-line-no">822</span><span id="line-822">                    refs.addAll( refs2 );</span>
+<span class="source-line-no">823</span><span id="line-823">                } else {</span>
+<span class="source-line-no">824</span><span id="line-824">                    refs = refs2;</span>
+<span class="source-line-no">825</span><span id="line-825">                }</span>
+<span class="source-line-no">826</span><span id="line-826">            }</span>
+<span class="source-line-no">827</span><span id="line-827">        }</span>
+<span class="source-line-no">828</span><span id="line-828">        return refs;</span>
+<span class="source-line-no">829</span><span id="line-829">    }</span>
+<span class="source-line-no">830</span><span id="line-830"></span>
+<span class="source-line-no">831</span><span id="line-831">    /**</span>
+<span class="source-line-no">832</span><span id="line-832">     * Find all pages that refer to this page. Returns null if the page does not exist or is not referenced at all,</span>
+<span class="source-line-no">833</span><span id="line-833">     * otherwise returns a collection containing page names (String) that refer to this one.</span>
+<span class="source-line-no">834</span><span id="line-834">     * &lt;p&gt;</span>
+<span class="source-line-no">835</span><span id="line-835">     * @param pagename The page to find referrers for.</span>
+<span class="source-line-no">836</span><span id="line-836">     * @return A Set of Strings.  May return null, if the page does not exist, or if it has no references.</span>
+<span class="source-line-no">837</span><span id="line-837">     */</span>
+<span class="source-line-no">838</span><span id="line-838">    @Override</span>
+<span class="source-line-no">839</span><span id="line-839">    public Set&lt; String &gt; findReferrers( final String pagename ) {</span>
+<span class="source-line-no">840</span><span id="line-840">        final Set&lt; String &gt; refs = getReferenceList( m_referredBy, pagename );</span>
+<span class="source-line-no">841</span><span id="line-841">        if( refs == null || refs.isEmpty() ) {</span>
+<span class="source-line-no">842</span><span id="line-842">            return null;</span>
+<span class="source-line-no">843</span><span id="line-843">        }</span>
+<span class="source-line-no">844</span><span id="line-844"></span>
+<span class="source-line-no">845</span><span id="line-845">        return refs;</span>
+<span class="source-line-no">846</span><span id="line-846">    }</span>
+<span class="source-line-no">847</span><span id="line-847"></span>
+<span class="source-line-no">848</span><span id="line-848">    /**</span>
+<span class="source-line-no">849</span><span id="line-849">     *  Returns all pages that refer to this page.  Note that this method returns an unmodifiable Map, which may be abruptly changed.</span>
+<span class="source-line-no">850</span><span id="line-850">     *  So any access to any iterator may result in a ConcurrentModificationException.</span>
+<span class="source-line-no">851</span><span id="line-851">     *  &lt;p&gt;</span>
+<span class="source-line-no">852</span><span id="line-852">     *  The advantages of using this method over findReferrers() is that it is very fast, as it does not create a new object.</span>
+<span class="source-line-no">853</span><span id="line-853">     *  The disadvantages are that it does not do any mapping between plural names, and you may end up getting a</span>
+<span class="source-line-no">854</span><span id="line-854">     *  ConcurrentModificationException.</span>
+<span class="source-line-no">855</span><span id="line-855">     *</span>
+<span class="source-line-no">856</span><span id="line-856">     * @param pageName Page name to query.</span>
+<span class="source-line-no">857</span><span id="line-857">     * @return A Set of Strings containing the names of all the pages that refer to this page.  May return null, if the page does</span>
+<span class="source-line-no">858</span><span id="line-858">     *         not exist or has not been indexed yet.</span>
+<span class="source-line-no">859</span><span id="line-859">     * @since 2.2.33</span>
+<span class="source-line-no">860</span><span id="line-860">     */</span>
+<span class="source-line-no">861</span><span id="line-861">    @Override</span>
+<span class="source-line-no">862</span><span id="line-862">    public Set&lt; String &gt; findReferredBy( final String pageName ) {</span>
+<span class="source-line-no">863</span><span id="line-863">        return m_unmutableReferredBy.get( getFinalPageName(pageName) );</span>
+<span class="source-line-no">864</span><span id="line-864">    }</span>
+<span class="source-line-no">865</span><span id="line-865"></span>
+<span class="source-line-no">866</span><span id="line-866">    /**</span>
+<span class="source-line-no">867</span><span id="line-867">     *  Returns all pages that this page refers to.  You can use this as a quick way of getting the links from a page, but note</span>
+<span class="source-line-no">868</span><span id="line-868">     *  that it does not link any InterWiki, image, or external links.  It does contain attachments, though.</span>
+<span class="source-line-no">869</span><span id="line-869">     *  &lt;p&gt;</span>
+<span class="source-line-no">870</span><span id="line-870">     *  The Collection returned is unmutable, so you cannot change it.  It does reflect the current status and thus is a live</span>
+<span class="source-line-no">871</span><span id="line-871">     *  object.  So, if you are using any kind of an iterator on it, be prepared for ConcurrentModificationExceptions.</span>
+<span class="source-line-no">872</span><span id="line-872">     *  &lt;p&gt;</span>
+<span class="source-line-no">873</span><span id="line-873">     *  The returned value is a Collection, because a page may refer to another page multiple times.</span>
+<span class="source-line-no">874</span><span id="line-874">     *</span>
+<span class="source-line-no">875</span><span id="line-875">     * @param pageName Page name to query</span>
+<span class="source-line-no">876</span><span id="line-876">     * @return A Collection of Strings containing the names of the pages that this page refers to. May return null, if the page</span>
+<span class="source-line-no">877</span><span id="line-877">     *         does not exist or has not been indexed yet.</span>
+<span class="source-line-no">878</span><span id="line-878">     * @since 2.2.33</span>
+<span class="source-line-no">879</span><span id="line-879">     */</span>
+<span class="source-line-no">880</span><span id="line-880">    @Override</span>
+<span class="source-line-no">881</span><span id="line-881">    public Collection&lt; String &gt; findRefersTo( final String pageName ) {</span>
+<span class="source-line-no">882</span><span id="line-882">        return m_unmutableRefersTo.get( getFinalPageName( pageName ) );</span>
+<span class="source-line-no">883</span><span id="line-883">    }</span>
+<span class="source-line-no">884</span><span id="line-884"></span>
+<span class="source-line-no">885</span><span id="line-885">    /**</span>
+<span class="source-line-no">886</span><span id="line-886">     * This 'deepHashCode' can be used to determine if there were any modifications made to the underlying to and by maps of the</span>
+<span class="source-line-no">887</span><span id="line-887">     * ReferenceManager. The maps of the ReferenceManager are not synchronized, so someone could add/remove entries in them while the</span>
+<span class="source-line-no">888</span><span id="line-888">     * hashCode is being computed.</span>
+<span class="source-line-no">889</span><span id="line-889">     * This method traps and retries if a concurrent modification occurs.</span>
+<span class="source-line-no">890</span><span id="line-890">     *</span>
+<span class="source-line-no">891</span><span id="line-891">     * @return Sum of the hashCodes for the 'to' and 'by' maps of the ReferenceManager</span>
+<span class="source-line-no">892</span><span id="line-892">     * @since 2.3.24</span>
+<span class="source-line-no">893</span><span id="line-893">     */</span>
 <span class="source-line-no">894</span><span id="line-894">    //</span>
-<span class="source-line-no">895</span><span id="line-895">    public int deepHashCode() {</span>
-<span class="source-line-no">896</span><span id="line-896">        boolean failed = true;</span>
-<span class="source-line-no">897</span><span id="line-897">        int signature = 0;</span>
-<span class="source-line-no">898</span><span id="line-898"></span>
-<span class="source-line-no">899</span><span id="line-899">        while( failed ) {</span>
-<span class="source-line-no">900</span><span id="line-900">            signature = 0;</span>
-<span class="source-line-no">901</span><span id="line-901">            try {</span>
-<span class="source-line-no">902</span><span id="line-902">                signature ^= m_referredBy.hashCode();</span>
-<span class="source-line-no">903</span><span id="line-903">                signature ^= m_refersTo.hashCode();</span>
-<span class="source-line-no">904</span><span id="line-904">                failed = false;</span>
-<span class="source-line-no">905</span><span id="line-905">            } catch ( final ConcurrentModificationException e) {</span>
-<span class="source-line-no">906</span><span id="line-906">                Thread.yield();</span>
-<span class="source-line-no">907</span><span id="line-907">            }</span>
-<span class="source-line-no">908</span><span id="line-908">        }</span>
-<span class="source-line-no">909</span><span id="line-909"></span>
-<span class="source-line-no">910</span><span id="line-910">        return signature;</span>
-<span class="source-line-no">911</span><span id="line-911">    }</span>
-<span class="source-line-no">912</span><span id="line-912"></span>
-<span class="source-line-no">913</span><span id="line-913">    /**</span>
-<span class="source-line-no">914</span><span id="line-914">     *  Returns a list of all pages that the ReferenceManager knows about. This should be roughly equivalent to</span>
-<span class="source-line-no">915</span><span id="line-915">     *  PageManager.getAllPages(), but without the potential disk access overhead.  Note that this method is not guaranteed</span>
-<span class="source-line-no">916</span><span id="line-916">     *  to return a Set of really all pages (especially during startup), but it is very fast.</span>
-<span class="source-line-no">917</span><span id="line-917">     *</span>
-<span class="source-line-no">918</span><span id="line-918">     *  @return A Set of all defined page names that ReferenceManager knows about.</span>
-<span class="source-line-no">919</span><span id="line-919">     *  @since 2.3.24</span>
-<span class="source-line-no">920</span><span id="line-920">     */</span>
-<span class="source-line-no">921</span><span id="line-921">    @Override</span>
-<span class="source-line-no">922</span><span id="line-922">    public Set&lt; String &gt; findCreated() {</span>
-<span class="source-line-no">923</span><span id="line-923">        return new HashSet&lt;&gt;( m_refersTo.keySet() );</span>
-<span class="source-line-no">924</span><span id="line-924">    }</span>
-<span class="source-line-no">925</span><span id="line-925"></span>
-<span class="source-line-no">926</span><span id="line-926">    private String getFinalPageName( final String orig ) {</span>
-<span class="source-line-no">927</span><span id="line-927">        try {</span>
-<span class="source-line-no">928</span><span id="line-928">            final String s = m_engine.getFinalPageName( orig );</span>
-<span class="source-line-no">929</span><span id="line-929">            return s != null ? s : orig;</span>
-<span class="source-line-no">930</span><span id="line-930">        } catch( final ProviderException e ) {</span>
-<span class="source-line-no">931</span><span id="line-931">            LOG.error( "Error while trying to fetch a page name; trying to cope with the situation.", e );</span>
-<span class="source-line-no">932</span><span id="line-932">            return orig;</span>
-<span class="source-line-no">933</span><span id="line-933">        }</span>
-<span class="source-line-no">934</span><span id="line-934">    }</span>
-<span class="source-line-no">935</span><span id="line-935"></span>
-<span class="source-line-no">936</span><span id="line-936">    /**</span>
-<span class="source-line-no">937</span><span id="line-937">     *  {@inheritDoc}</span>
-<span class="source-line-no">938</span><span id="line-938">     */</span>
-<span class="source-line-no">939</span><span id="line-939">    @Override</span>
-<span class="source-line-no">940</span><span id="line-940">    public void actionPerformed( final WikiEvent event ) {</span>
-<span class="source-line-no">941</span><span id="line-941">        if( event instanceof WikiPageEvent &amp;&amp; event.getType() == WikiPageEvent.PAGE_DELETED ) {</span>
-<span class="source-line-no">942</span><span id="line-942">            final String pageName = ( ( WikiPageEvent ) event ).getPageName();</span>
-<span class="source-line-no">943</span><span id="line-943">            if( pageName != null ) {</span>
-<span class="source-line-no">944</span><span id="line-944">                pageRemoved( pageName );</span>
-<span class="source-line-no">945</span><span id="line-945">            }</span>
-<span class="source-line-no">946</span><span id="line-946">        }</span>
-<span class="source-line-no">947</span><span id="line-947">    }</span>
-<span class="source-line-no">948</span><span id="line-948"></span>
-<span class="source-line-no">949</span><span id="line-949">}</span>
+<span class="source-line-no">895</span><span id="line-895">    //   TODO: It is unnecessary to calculate the hashcode; it should be calculated only when the hashmaps are changed.  This is slow.</span>
+<span class="source-line-no">896</span><span id="line-896">    //</span>
+<span class="source-line-no">897</span><span id="line-897">    public int deepHashCode() {</span>
+<span class="source-line-no">898</span><span id="line-898">        boolean failed = true;</span>
+<span class="source-line-no">899</span><span id="line-899">        int signature = 0;</span>
+<span class="source-line-no">900</span><span id="line-900"></span>
+<span class="source-line-no">901</span><span id="line-901">        while( failed ) {</span>
+<span class="source-line-no">902</span><span id="line-902">            signature = 0;</span>
+<span class="source-line-no">903</span><span id="line-903">            try {</span>
+<span class="source-line-no">904</span><span id="line-904">                signature ^= m_referredBy.hashCode();</span>
+<span class="source-line-no">905</span><span id="line-905">                signature ^= m_refersTo.hashCode();</span>
+<span class="source-line-no">906</span><span id="line-906">                failed = false;</span>
+<span class="source-line-no">907</span><span id="line-907">            } catch ( final ConcurrentModificationException e) {</span>
+<span class="source-line-no">908</span><span id="line-908">                Thread.yield();</span>
+<span class="source-line-no">909</span><span id="line-909">            }</span>
+<span class="source-line-no">910</span><span id="line-910">        }</span>
+<span class="source-line-no">911</span><span id="line-911"></span>
+<span class="source-line-no">912</span><span id="line-912">        return signature;</span>
+<span class="source-line-no">913</span><span id="line-913">    }</span>
+<span class="source-line-no">914</span><span id="line-914"></span>
+<span class="source-line-no">915</span><span id="line-915">    /**</span>
+<span class="source-line-no">916</span><span id="line-916">     *  Returns a list of all pages that the ReferenceManager knows about. This should be roughly equivalent to</span>
+<span class="source-line-no">917</span><span id="line-917">     *  PageManager.getAllPages(), but without the potential disk access overhead.  Note that this method is not guaranteed</span>
+<span class="source-line-no">918</span><span id="line-918">     *  to return a Set of really all pages (especially during startup), but it is very fast.</span>
+<span class="source-line-no">919</span><span id="line-919">     *</span>
+<span class="source-line-no">920</span><span id="line-920">     *  @return A Set of all defined page names that ReferenceManager knows about.</span>
+<span class="source-line-no">921</span><span id="line-921">     *  @since 2.3.24</span>
+<span class="source-line-no">922</span><span id="line-922">     */</span>
+<span class="source-line-no">923</span><span id="line-923">    @Override</span>
+<span class="source-line-no">924</span><span id="line-924">    public Set&lt; String &gt; findCreated() {</span>
+<span class="source-line-no">925</span><span id="line-925">        return new HashSet&lt;&gt;( m_refersTo.keySet() );</span>
+<span class="source-line-no">926</span><span id="line-926">    }</span>
+<span class="source-line-no">927</span><span id="line-927"></span>
+<span class="source-line-no">928</span><span id="line-928">    private String getFinalPageName( final String orig ) {</span>
+<span class="source-line-no">929</span><span id="line-929">        try {</span>
+<span class="source-line-no">930</span><span id="line-930">            final String s = m_engine.getFinalPageName( orig );</span>
+<span class="source-line-no">931</span><span id="line-931">            return s != null ? s : orig;</span>
+<span class="source-line-no">932</span><span id="line-932">        } catch( final ProviderException e ) {</span>
+<span class="source-line-no">933</span><span id="line-933">            LOG.error( "Error while trying to fetch a page name; trying to cope with the situation.", e );</span>
+<span class="source-line-no">934</span><span id="line-934">            return orig;</span>
+<span class="source-line-no">935</span><span id="line-935">        }</span>
+<span class="source-line-no">936</span><span id="line-936">    }</span>
+<span class="source-line-no">937</span><span id="line-937"></span>
+<span class="source-line-no">938</span><span id="line-938">    /**</span>
+<span class="source-line-no">939</span><span id="line-939">     *  {@inheritDoc}</span>
+<span class="source-line-no">940</span><span id="line-940">     */</span>
+<span class="source-line-no">941</span><span id="line-941">    @Override</span>
+<span class="source-line-no">942</span><span id="line-942">    public void actionPerformed( final WikiEvent event ) {</span>
+<span class="source-line-no">943</span><span id="line-943">        if( event instanceof WikiPageEvent &amp;&amp; event.getType() == WikiPageEvent.PAGE_DELETED ) {</span>
+<span class="source-line-no">944</span><span id="line-944">            final String pageName = ( ( WikiPageEvent ) event ).getPageName();</span>
+<span class="source-line-no">945</span><span id="line-945">            if( pageName != null ) {</span>
+<span class="source-line-no">946</span><span id="line-946">                pageRemoved( pageName );</span>
+<span class="source-line-no">947</span><span id="line-947">            }</span>
+<span class="source-line-no">948</span><span id="line-948">        }</span>
+<span class="source-line-no">949</span><span id="line-949">    }</span>
+<span class="source-line-no">950</span><span id="line-950"></span>
+<span class="source-line-no">951</span><span id="line-951">}</span>
 
 
 
