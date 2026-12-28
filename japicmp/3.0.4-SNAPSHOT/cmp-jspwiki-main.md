@@ -116,7 +116,7 @@
 | Unchanged                  | [org.apache.wiki.auth.login.AbstractLoginModule]                 | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.auth.login.AnonymousLoginModule]                | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.auth.login.AuthorizerCallback]                  | ![Not serializable]                 | ![No changes]         |
-| Modified                   | [org.apache.wiki.auth.login.CookieAssertionLoginModule]          | ![Not serializable]                 | ![Annotation deprecated added] ![Annotation modified] ![Method added to public class] |
+| Unchanged                  | [org.apache.wiki.auth.login.CookieAssertionLoginModule]          | ![Not serializable]                 | ![Annotation modified] |
 | Unchanged                  | [org.apache.wiki.auth.login.CookieAuthenticationLoginModule]     | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.auth.login.HttpRequestCallback]                 | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.auth.login.PrincipalWrapper]                    | ![Not serializable]                 | ![No changes]         |
@@ -202,7 +202,7 @@
 | Unchanged                  | [org.apache.wiki.plugin.IfPlugin]                                | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.Image]                                   | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.IndexPlugin]                             | ![Not serializable]                 | ![No changes]         |
-| Modified                   | [org.apache.wiki.plugin.InsertPage]                              | ![Not serializable]                 | ![Method added to public class] |
+| Unchanged                  | [org.apache.wiki.plugin.InsertPage]                              | ![Not serializable]                 | ![No changes]         |
 | Added                      | [org.apache.wiki.plugin.LanguagePlugin]                          | ![Not serializable]                 | ![Method added to public class] |
 | Unchanged                  | [org.apache.wiki.plugin.ListLocksPlugin]                         | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.Note]                                    | ![Not serializable]                 | ![No changes]         |
@@ -216,7 +216,7 @@
 | Removed                    | [org.apache.wiki.plugin.SampleAjaxPlugin]                        | ![Not serializable]                 | ![Class removed] ![Superclass removed] ![Method removed] ![Constructor removed] |
 | Unchanged                  | [org.apache.wiki.plugin.Search]                                  | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.SessionsPlugin]                          | ![Not serializable]                 | ![No changes]         |
-| Modified                   | [org.apache.wiki.plugin.TableOfContents]                         | ![Not serializable]                 | ![No changes]         |
+| Unchanged                  | [org.apache.wiki.plugin.TableOfContents]                         | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.UndefinedPagesPlugin]                    | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.UnusedPagesPlugin]                       | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.WeblogArchivePlugin]                     | ![Not serializable]                 | ![No changes]         |
@@ -2898,9 +2898,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status   | Modifiers | Type  | Name                         | Extends                 | JDK    | Serialization       | Compatibility Changes |
-|----------|-----------|-------|------------------------------|-------------------------|--------|---------------------|-----------------------|
-| Modified | `public`  | Class | `CookieAssertionLoginModule` | [`AbstractLoginModule`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status    | Modifiers | Type  | Name                         | Extends                 | JDK    | Serialization       | Compatibility Changes |
+|-----------|-----------|-------|------------------------------|-------------------------|--------|---------------------|-----------------------|
+| Unchanged | `public`  | Class | `CookieAssertionLoginModule` | [`AbstractLoginModule`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Implemented Interfaces
@@ -2919,14 +2919,13 @@ ___
 
 #### Methods
 
-| Status    | Modifiers                 | Generics | Type       | Method                                               | Annotations                                     | Throws             | Compatibility Changes |
-|-----------|---------------------------|----------|------------|------------------------------------------------------|-------------------------------------------------|--------------------|-----------------------|
-| Unchanged | `static` `public`         |          | `void`     | `clearUserCookie`([`HttpServletResponse`])           | **[`Deprecated`]**: **`forRemoval`**=**`true`** |                    | ![Annotation deprecated added] |
-| Added     | **`static`** **`public`** |          | **`void`** | **`clearUserCookie`**([`HttpServletRequest`], [`HttpServletResponse`]) |                               |                    | ![Method added to public class] |
-| Unchanged | `static` `public`         |          | [`String`] | `getUserCookie`([`HttpServletRequest`])              |                                                 |                    | ![No changes]         |
-| Unchanged | `public`                  |          | `boolean`  | `login`()                                            |                                                 | [`LoginException`] | ![No changes]         |
-| Unchanged | `static` `public`         |          | `void`     | `setUserCookie`([`HttpServletResponse`], [`String`]) | [`Deprecated`]: **`forRemoval`**=**`true`**     |                    | ![Annotation modified] |
-| Unchanged | `static` `public`         |          | `void`     | `setUserCookie`([`PageContext`], [`HttpServletResponse`], [`String`]) |                                |                    | ![No changes]         |
+| Status    | Modifiers         | Generics | Type       | Method                                               | Annotations                                 | Throws             | Compatibility Changes |
+|-----------|-------------------|----------|------------|------------------------------------------------------|---------------------------------------------|--------------------|-----------------------|
+| Unchanged | `static` `public` |          | `void`     | `clearUserCookie`([`HttpServletResponse`])           |                                             |                    | ![No changes]         |
+| Unchanged | `static` `public` |          | [`String`] | `getUserCookie`([`HttpServletRequest`])              |                                             |                    | ![No changes]         |
+| Unchanged | `public`          |          | `boolean`  | `login`()                                            |                                             | [`LoginException`] | ![No changes]         |
+| Unchanged | `static` `public` |          | `void`     | `setUserCookie`([`HttpServletResponse`], [`String`]) | [`Deprecated`]: **`forRemoval`**=**`true`** |                    | ![Annotation modified] |
+| Unchanged | `static` `public` |          | `void`     | `setUserCookie`([`PageContext`], [`HttpServletResponse`], [`String`]) |                            |                    | ![No changes]         |
 
 
 #### Fields
@@ -6283,9 +6282,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status   | Modifiers | Type  | Name         | Extends    | JDK    | Serialization       | Compatibility Changes |
-|----------|-----------|-------|--------------|------------|--------|---------------------|-----------------------|
-| Modified | `public`  | Class | `InsertPage` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status    | Modifiers | Type  | Name         | Extends    | JDK    | Serialization       | Compatibility Changes |
+|-----------|-----------|-------|--------------|------------|--------|---------------------|-----------------------|
+| Unchanged | `public`  | Class | `InsertPage` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Constructors
@@ -6297,12 +6296,11 @@ ___
 
 #### Methods
 
-| Status    | Modifiers    | Generics | Type       | Method                                          | Annotations | Throws              | Compatibility Changes |
-|-----------|--------------|----------|------------|-------------------------------------------------|-------------|---------------------|-----------------------|
-| Unchanged | `public`     |          | [`String`] | `execute`([`Context`], [`Map<String, String>`]) |             | [`PluginException`] | ![No changes]         |
-| Added     | **`public`** |          | **`void`** | **`executeParser`**([`PluginElement`], [`Context`], [`Map<String, String>`]) |  |   | ![Method added to public class] |
-| Unchanged | `public`     |          | [`String`] | `getDisplayName`([`Locale`])                    |             |                     | ![No changes]         |
-| Unchanged | `public`     |          | [`String`] | `getSnipExample`()                              |             |                     | ![No changes]         |
+| Status    | Modifiers | Generics | Type       | Method                                          | Annotations | Throws              | Compatibility Changes |
+|-----------|-----------|----------|------------|-------------------------------------------------|-------------|---------------------|-----------------------|
+| Unchanged | `public`  |          | [`String`] | `execute`([`Context`], [`Map<String, String>`]) |             | [`PluginException`] | ![No changes]         |
+| Unchanged | `public`  |          | [`String`] | `getDisplayName`([`Locale`])                    |             |                     | ![No changes]         |
+| Unchanged | `public`  |          | [`String`] | `getSnipExample`()                              |             |                     | ![No changes]         |
 
 
 #### Fields
@@ -6784,9 +6782,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status   | Modifiers | Type  | Name              | Extends    | JDK    | Serialization       | Compatibility Changes |
-|----------|-----------|-------|-------------------|------------|--------|---------------------|-----------------------|
-| Modified | `public`  | Class | `TableOfContents` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status    | Modifiers | Type  | Name              | Extends    | JDK    | Serialization       | Compatibility Changes |
+|-----------|-----------|-------|-------------------|------------|--------|---------------------|-----------------------|
+| Unchanged | `public`  | Class | `TableOfContents` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Constructors
@@ -6808,13 +6806,12 @@ ___
 
 #### Fields
 
-| Status    | Modifiers                             | Type           | Name                    | Annotations | Compatibility Changes |
-|-----------|---------------------------------------|----------------|-------------------------|-------------|-----------------------|
-| Added     | **`public`** **`static`** **`final`** | **[`String`]** | `ATTR_HEADING_LISTENER` |             | ![No changes]         |
-| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_NUMBERED`        |             | ![No changes]         |
-| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_PREFIX`          |             | ![No changes]         |
-| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_START`           |             | ![No changes]         |
-| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_TITLE`           |             | ![No changes]         |
+| Status    | Modifiers                 | Type       | Name             | Annotations | Compatibility Changes |
+|-----------|---------------------------|------------|------------------|-------------|-----------------------|
+| Unchanged | `public` `static` `final` | [`String`] | `PARAM_NUMBERED` |             | ![No changes]         |
+| Unchanged | `public` `static` `final` | [`String`] | `PARAM_PREFIX`   |             | ![No changes]         |
+| Unchanged | `public` `static` `final` | [`String`] | `PARAM_START`    |             | ![No changes]         |
+| Unchanged | `public` `static` `final` | [`String`] | `PARAM_TITLE`    |             | ![No changes]         |
 
 ___
 
@@ -13537,7 +13534,7 @@ ___
 
 ___
 
-*Generated on: 2026-12-28 01:59:56.332+0000*.
+*Generated on: 2026-12-28 02:05:08.114+0000*.
 
 [1]: # "org.apache.wiki.ProductUpdateChecker$Status[]"
 [2]: # "java.lang.String[]"
@@ -13564,7 +13561,6 @@ ___
 [23]: # "org.apache.wiki.workflow.Decision[]"
 [24]: # "java.io.Serializable[]"
 [25]: # "org.apache.wiki.workflow.Fact[]"
-[Annotation deprecated added]: https://img.shields.io/badge/Annotation_deprecated_added-orange "Annotation deprecated added"
 [Annotation modified]: https://img.shields.io/badge/Annotation_modified-yellow "Annotation modified"
 [Class removed]: https://img.shields.io/badge/Class_removed-red "Class removed"
 [Compatible]: https://img.shields.io/badge/Compatible-green "Compatible"
