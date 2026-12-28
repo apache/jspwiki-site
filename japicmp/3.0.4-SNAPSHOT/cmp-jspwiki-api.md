@@ -69,7 +69,7 @@
 | Unchanged | [org.apache.wiki.api.exceptions.NoRequiredPropertyException] | ![Compatible]       | ![No changes]         |
 | Unchanged | [org.apache.wiki.api.exceptions.NoSuchVariableException]     | ![Compatible]       | ![No changes]         |
 | Unchanged | [org.apache.wiki.api.exceptions.PluginException]             | ![Compatible]       | ![No changes]         |
-| Modified  | [org.apache.wiki.api.exceptions.ProviderException]           | ![Compatible]       | ![No changes]         |
+| Unchanged | [org.apache.wiki.api.exceptions.ProviderException]           | ![Compatible]       | ![No changes]         |
 | Unchanged | [org.apache.wiki.api.exceptions.RedirectException]           | ![Compatible]       | ![No changes]         |
 | Unchanged | [org.apache.wiki.api.exceptions.WikiException]               | ![Compatible]       | ![No changes]         |
 | Unchanged | [org.apache.wiki.api.exceptions.WikiI18nException]           | ![Compatible]       | ![No changes]         |
@@ -779,9 +779,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status   | Modifiers | Type  | Name                | Extends           | JDK    | Serialization | Compatibility Changes |
-|----------|-----------|-------|---------------------|-------------------|--------|---------------|-----------------------|
-| Modified | `public`  | Class | `ProviderException` | [`WikiException`] | JDK 17 | ![Compatible] | ![No changes]         |
+| Status    | Modifiers | Type  | Name                | Extends           | JDK    | Serialization | Compatibility Changes |
+|-----------|-----------|-------|---------------------|-------------------|--------|---------------|-----------------------|
+| Unchanged | `public`  | Class | `ProviderException` | [`WikiException`] | JDK 17 | ![Compatible] | ![No changes]         |
 
 
 #### Implemented Interfaces
@@ -793,10 +793,9 @@ ___
 
 #### Constructors
 
-| Status    | Modifiers    | Generics | Constructor                                        | Annotations | Throws | Compatibility Changes |
-|-----------|--------------|----------|----------------------------------------------------|-------------|--------|-----------------------|
-| Unchanged | `public`     |          | `ProviderException`([`String`])                    |             |        | ![No changes]         |
-| Added     | **`public`** |          | **`ProviderException`**([`String`], [`Throwable`]) |             |        | ![No changes]         |
+| Status    | Modifiers | Generics | Constructor                     | Annotations | Throws | Compatibility Changes |
+|-----------|-----------|----------|---------------------------------|-------------|--------|-----------------------|
+| Unchanged | `public`  |          | `ProviderException`([`String`]) |             |        | ![No changes]         |
 
 ___
 
@@ -1485,7 +1484,7 @@ ___
 
 ___
 
-*Generated on: 2026-12-28 01:47:06.673+0000*.
+*Generated on: 2026-12-28 01:49:59.022+0000*.
 
 [1]: # "java.lang.String[]"
 [2]: # "java.security.Principal[]"
