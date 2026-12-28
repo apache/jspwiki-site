@@ -116,7 +116,7 @@
 | Unchanged                  | [org.apache.wiki.auth.login.AbstractLoginModule]                 | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.auth.login.AnonymousLoginModule]                | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.auth.login.AuthorizerCallback]                  | ![Not serializable]                 | ![No changes]         |
-| Unchanged                  | [org.apache.wiki.auth.login.CookieAssertionLoginModule]          | ![Not serializable]                 | ![Annotation modified] |
+| Modified                   | [org.apache.wiki.auth.login.CookieAssertionLoginModule]          | ![Not serializable]                 | ![Annotation deprecated added] ![Annotation modified] ![Method added to public class] |
 | Unchanged                  | [org.apache.wiki.auth.login.CookieAuthenticationLoginModule]     | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.auth.login.HttpRequestCallback]                 | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.auth.login.PrincipalWrapper]                    | ![Not serializable]                 | ![No changes]         |
@@ -251,7 +251,7 @@
 | Unchanged                  | [org.apache.wiki.rss.AtomFeed]                                   | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.DefaultRSSGenerator]                        | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.Entry]                                      | ![Not serializable]                 | ![No changes]         |
-| Modified                   | [org.apache.wiki.rss.Feed]                                       | ![Not serializable]                 | ![No changes]         |
+| Unchanged                  | [org.apache.wiki.rss.Feed]                                       | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.RSS10Feed]                                  | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.RSS20Feed]                                  | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.RSSGenerator]                               | ![Not serializable]                 | ![No changes]         |
@@ -2898,9 +2898,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status    | Modifiers | Type  | Name                         | Extends                 | JDK    | Serialization       | Compatibility Changes |
-|-----------|-----------|-------|------------------------------|-------------------------|--------|---------------------|-----------------------|
-| Unchanged | `public`  | Class | `CookieAssertionLoginModule` | [`AbstractLoginModule`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status   | Modifiers | Type  | Name                         | Extends                 | JDK    | Serialization       | Compatibility Changes |
+|----------|-----------|-------|------------------------------|-------------------------|--------|---------------------|-----------------------|
+| Modified | `public`  | Class | `CookieAssertionLoginModule` | [`AbstractLoginModule`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Implemented Interfaces
@@ -2919,13 +2919,14 @@ ___
 
 #### Methods
 
-| Status    | Modifiers         | Generics | Type       | Method                                               | Annotations                                 | Throws             | Compatibility Changes |
-|-----------|-------------------|----------|------------|------------------------------------------------------|---------------------------------------------|--------------------|-----------------------|
-| Unchanged | `static` `public` |          | `void`     | `clearUserCookie`([`HttpServletResponse`])           |                                             |                    | ![No changes]         |
-| Unchanged | `static` `public` |          | [`String`] | `getUserCookie`([`HttpServletRequest`])              |                                             |                    | ![No changes]         |
-| Unchanged | `public`          |          | `boolean`  | `login`()                                            |                                             | [`LoginException`] | ![No changes]         |
-| Unchanged | `static` `public` |          | `void`     | `setUserCookie`([`HttpServletResponse`], [`String`]) | [`Deprecated`]: **`forRemoval`**=**`true`** |                    | ![Annotation modified] |
-| Unchanged | `static` `public` |          | `void`     | `setUserCookie`([`PageContext`], [`HttpServletResponse`], [`String`]) |                            |                    | ![No changes]         |
+| Status    | Modifiers                 | Generics | Type       | Method                                               | Annotations                                     | Throws             | Compatibility Changes |
+|-----------|---------------------------|----------|------------|------------------------------------------------------|-------------------------------------------------|--------------------|-----------------------|
+| Unchanged | `static` `public`         |          | `void`     | `clearUserCookie`([`HttpServletResponse`])           | **[`Deprecated`]**: **`forRemoval`**=**`true`** |                    | ![Annotation deprecated added] |
+| Added     | **`static`** **`public`** |          | **`void`** | **`clearUserCookie`**([`HttpServletRequest`], [`HttpServletResponse`]) |                               |                    | ![Method added to public class] |
+| Unchanged | `static` `public`         |          | [`String`] | `getUserCookie`([`HttpServletRequest`])              |                                                 |                    | ![No changes]         |
+| Unchanged | `public`                  |          | `boolean`  | `login`()                                            |                                                 | [`LoginException`] | ![No changes]         |
+| Unchanged | `static` `public`         |          | `void`     | `setUserCookie`([`HttpServletResponse`], [`String`]) | [`Deprecated`]: **`forRemoval`**=**`true`**     |                    | ![Annotation modified] |
+| Unchanged | `static` `public`         |          | `void`     | `setUserCookie`([`PageContext`], [`HttpServletResponse`], [`String`]) |                                |                    | ![No changes]         |
 
 
 #### Fields
@@ -8052,9 +8053,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status   | Modifiers           | Type  | Name   | Extends    | JDK    | Serialization       | Compatibility Changes |
-|----------|---------------------|-------|--------|------------|--------|---------------------|-----------------------|
-| Modified | `public` `abstract` | Class | `Feed` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status    | Modifiers           | Type  | Name   | Extends    | JDK    | Serialization       | Compatibility Changes |
+|-----------|---------------------|-------|--------|------------|--------|---------------------|-----------------------|
+| Unchanged | `public` `abstract` | Class | `Feed` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Constructors
@@ -8066,23 +8067,22 @@ ___
 
 #### Methods
 
-| Status    | Modifiers           | Generics | Type           | Method                                        | Annotations | Throws | Compatibility Changes |
-|-----------|---------------------|----------|----------------|-----------------------------------------------|-------------|--------|-----------------------|
-| Unchanged | `public`            |          | `void`         | `addEntry`([`Entry`])                         |             |        | ![No changes]         |
-| Unchanged | `static` `public`   |          | [`String`]     | `format`([`String`])                          |             |        | ![No changes]         |
-| Unchanged | `public`            |          | [`String`]     | `getChannelDescription`()                     |             |        | ![No changes]         |
-| Unchanged | `public`            |          | [`String`]     | `getChannelLanguage`()                        |             |        | ![No changes]         |
-| Unchanged | `public`            |          | [`String`]     | `getChannelTitle`()                           |             |        | ![No changes]         |
-| Unchanged | `public`            |          | [`String`]     | `getFeedURL`()                                |             |        | ![No changes]         |
-| Unchanged | `protected`         |          | [`String`]     | `getMimeType`([`ServletContext`], [`String`]) |             |        | ![No changes]         |
-| Added     | **`protected`**     |          | **[`String`]** | **`getSelfURL`**([`String`])                  |             |        | ![No changes]         |
-| Unchanged | `static` `public`   |          | [`String`]     | `getSiteName`([`Context`])                    |             |        | ![No changes]         |
-| Unchanged | `public` `abstract` |          | [`String`]     | `getString`()                                 |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`         | `setChannelDescription`([`String`])           |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`         | `setChannelLanguage`([`String`])              |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`         | `setChannelTitle`([`String`])                 |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`         | `setFeedURL`([`String`])                      |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`         | `setMode`([`String`])                         |             |        | ![No changes]         |
+| Status    | Modifiers           | Generics | Type       | Method                                        | Annotations | Throws | Compatibility Changes |
+|-----------|---------------------|----------|------------|-----------------------------------------------|-------------|--------|-----------------------|
+| Unchanged | `public`            |          | `void`     | `addEntry`([`Entry`])                         |             |        | ![No changes]         |
+| Unchanged | `static` `public`   |          | [`String`] | `format`([`String`])                          |             |        | ![No changes]         |
+| Unchanged | `public`            |          | [`String`] | `getChannelDescription`()                     |             |        | ![No changes]         |
+| Unchanged | `public`            |          | [`String`] | `getChannelLanguage`()                        |             |        | ![No changes]         |
+| Unchanged | `public`            |          | [`String`] | `getChannelTitle`()                           |             |        | ![No changes]         |
+| Unchanged | `public`            |          | [`String`] | `getFeedURL`()                                |             |        | ![No changes]         |
+| Unchanged | `protected`         |          | [`String`] | `getMimeType`([`ServletContext`], [`String`]) |             |        | ![No changes]         |
+| Unchanged | `static` `public`   |          | [`String`] | `getSiteName`([`Context`])                    |             |        | ![No changes]         |
+| Unchanged | `public` `abstract` |          | [`String`] | `getString`()                                 |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`     | `setChannelDescription`([`String`])           |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`     | `setChannelLanguage`([`String`])              |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`     | `setChannelTitle`([`String`])                 |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`     | `setFeedURL`([`String`])                      |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`     | `setMode`([`String`])                         |             |        | ![No changes]         |
 
 
 #### Fields
@@ -13534,7 +13534,7 @@ ___
 
 ___
 
-*Generated on: 2026-12-28 02:05:08.114+0000*.
+*Generated on: 2026-12-28 02:15:56.850+0000*.
 
 [1]: # "org.apache.wiki.ProductUpdateChecker$Status[]"
 [2]: # "java.lang.String[]"
@@ -13561,6 +13561,7 @@ ___
 [23]: # "org.apache.wiki.workflow.Decision[]"
 [24]: # "java.io.Serializable[]"
 [25]: # "org.apache.wiki.workflow.Fact[]"
+[Annotation deprecated added]: https://img.shields.io/badge/Annotation_deprecated_added-orange "Annotation deprecated added"
 [Annotation modified]: https://img.shields.io/badge/Annotation_modified-yellow "Annotation modified"
 [Class removed]: https://img.shields.io/badge/Class_removed-red "Class removed"
 [Compatible]: https://img.shields.io/badge/Compatible-green "Compatible"

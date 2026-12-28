@@ -1,13 +1,13 @@
 
 # Compatibility Report
 
-![semver PATCH](https://img.shields.io/badge/semver-PATCH-yellow?logo=semver "semver PATCH")
+![semver MINOR](https://img.shields.io/badge/semver-MINOR-orange?logo=semver "semver MINOR")
 
 ## Summary
 
-> [!IMPORTANT]
+> [!WARNING]
 >
-> Compatible bug fixes found while checking backward compatibility of version `3.0.4-SNAPSHOT` with the previous version `3.0.0`.
+> Compatible changes found while checking backward compatibility of version `3.0.4-SNAPSHOT` with the previous version `3.0.0`.
 
 <details markdown="1">
 <summary>Expand to see options used.</summary>
@@ -58,7 +58,7 @@
 | Modified  | [org.apache.wiki.util.CryptoUtil]                           | ![Not serializable] | ![Method added to public class] |
 | Modified  | [org.apache.wiki.util.FileUtil]                             | ![Not serializable] | ![Method added to public class] |
 | Unchanged | [org.apache.wiki.util.FormUtil]                             | ![Not serializable] | ![No changes]         |
-| Unchanged | [org.apache.wiki.util.HttpUtil]                             | ![Not serializable] | ![No changes]         |
+| Modified  | [org.apache.wiki.util.HttpUtil]                             | ![Not serializable] | ![Annotation deprecated added] ![Method added to public class] |
 | Unchanged | [org.apache.wiki.util.MailUtil]                             | ![Not serializable] | ![No changes]         |
 | Unchanged | [org.apache.wiki.util.MailUtil$SmtpAuthenticator]           | ![Not serializable] | ![No changes]         |
 | Unchanged | [org.apache.wiki.util.PriorityList]                         | ![Not serializable] | ![No changes]         |
@@ -324,27 +324,28 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status    | Modifiers        | Type  | Name       | Extends    | JDK    | Serialization       | Compatibility Changes |
-|-----------|------------------|-------|------------|------------|--------|---------------------|-----------------------|
-| Unchanged | `final` `public` | Class | `HttpUtil` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status   | Modifiers        | Type  | Name       | Extends    | JDK    | Serialization       | Compatibility Changes |
+|----------|------------------|-------|------------|------------|--------|---------------------|-----------------------|
+| Modified | `final` `public` | Class | `HttpUtil` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Methods
 
-| Status    | Modifiers         | Generics | Type       | Method                                                      | Annotations | Throws | Compatibility Changes |
-|-----------|-------------------|----------|------------|-------------------------------------------------------------|-------------|--------|-----------------------|
-| Unchanged | `static` `public` |          | `void`     | `addHeader`([`ServletResponse`], [`String`], [`String`])    |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | `boolean`  | `checkFor304`([`HttpServletRequest`], [`String`], [`Date`]) |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | `void`     | `clearCookie`([`HttpServletResponse`], [`String`])          |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | [`String`] | `createETag`([`String`], [`Date`])                          |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | [`String`] | `getAbsoluteUrl`([`HttpServletRequest`], [`String`])        |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | [`String`] | `getAbsoluteUrl`([`HttpServletRequest`])                    |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | [`String`] | `getRemoteAddress`([`HttpServletRequest`])                  |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | [`String`] | `guessValidURI`([`String`])                                 |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | `boolean`  | `ipIsInRange`([`HttpServletRequest`], [`String`])           |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | `boolean`  | `isIPV4Address`([`String`])                                 |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | [`String`] | `retrieveCookieValue`([`HttpServletRequest`], [`String`])   |             |        | ![No changes]         |
-| Unchanged | `static` `public` |          | [`String`] | `safeGetQueryString`([`HttpServletRequest`], [`Charset`])   |             |        | ![No changes]         |
+| Status    | Modifiers                 | Generics | Type       | Method                                                      | Annotations                                     | Throws | Compatibility Changes |
+|-----------|---------------------------|----------|------------|-------------------------------------------------------------|-------------------------------------------------|--------|-----------------------|
+| Unchanged | `static` `public`         |          | `void`     | `addHeader`([`ServletResponse`], [`String`], [`String`])    |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | `boolean`  | `checkFor304`([`HttpServletRequest`], [`String`], [`Date`]) |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | `void`     | `clearCookie`([`HttpServletResponse`], [`String`])          | **[`Deprecated`]**: **`forRemoval`**=**`true`** |        | ![Annotation deprecated added] |
+| Added     | **`static`** **`public`** |          | **`void`** | **`clearCookie`**([`HttpServletResponse`], [`String`], `boolean`) |                                           |        | ![Method added to public class] |
+| Unchanged | `static` `public`         |          | [`String`] | `createETag`([`String`], [`Date`])                          |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | [`String`] | `getAbsoluteUrl`([`HttpServletRequest`], [`String`])        |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | [`String`] | `getAbsoluteUrl`([`HttpServletRequest`])                    |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | [`String`] | `getRemoteAddress`([`HttpServletRequest`])                  |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | [`String`] | `guessValidURI`([`String`])                                 |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | `boolean`  | `ipIsInRange`([`HttpServletRequest`], [`String`])           |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | `boolean`  | `isIPV4Address`([`String`])                                 |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | [`String`] | `retrieveCookieValue`([`HttpServletRequest`], [`String`])   |                                                 |        | ![No changes]         |
+| Unchanged | `static` `public`         |          | [`String`] | `safeGetQueryString`([`HttpServletRequest`], [`Charset`])   |                                                 |        | ![No changes]         |
 
 ___
 
@@ -1210,13 +1211,14 @@ ___
 
 ___
 
-*Generated on: 2026-12-28 02:05:09.115+0000*.
+*Generated on: 2026-12-28 02:15:57.212+0000*.
 
 [1]: # "java.lang.String[]"
 [2]: # "org.apache.wiki.util.URIScheme[]"
 [3]: # "org.apache.wiki.util.XHTML[]"
 [4]: # "org.apache.wiki.util.comparators.HumanComparator$CharType[]"
 [Annotation added]: https://img.shields.io/badge/Annotation_added-yellow "Annotation added"
+[Annotation deprecated added]: https://img.shields.io/badge/Annotation_deprecated_added-orange "Annotation deprecated added"
 [Compatible]: https://img.shields.io/badge/Compatible-green "Compatible"
 [Method added to public class]: https://img.shields.io/badge/Method_added_to_public_class-yellow "Method added to public class"
 [No changes]: https://img.shields.io/badge/No_changes-green "No changes"
@@ -1237,6 +1239,7 @@ ___
 [`Comparator<T>`]: # "java.util.Comparator<T extends java.lang.Object>"
 [`Constable`]: # "java.lang.constant.Constable"
 [`Date`]: # "java.util.Date"
+[`Deprecated`]: # "java.lang.Deprecated"
 [`Document`]: # "org.jdom2.Document"
 [`E extends Exception`]: # "E extends java.lang.Exception"
 [`Element`]: # "org.jdom2.Element"
