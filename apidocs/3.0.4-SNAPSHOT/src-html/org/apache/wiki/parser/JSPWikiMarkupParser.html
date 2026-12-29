@@ -1485,465 +1485,472 @@
 <span class="source-line-no">1472</span><span id="line-1472">                    } else if( isSpan ) {</span>
 <span class="source-line-no">1473</span><span id="line-1473">                        el = popElement( "span" );</span>
 <span class="source-line-no">1474</span><span id="line-1474">                    } else {</span>
-<span class="source-line-no">1475</span><span id="line-1475">                        el = popElement( "div" );</span>
-<span class="source-line-no">1476</span><span id="line-1476">                    }</span>
-<span class="source-line-no">1477</span><span id="line-1477">                } catch( final EmptyStackException e ) {</span>
-<span class="source-line-no">1478</span><span id="line-1478">                    LOG.debug( "Page '" + m_context.getName() + "' closes a %%-block that has not been opened." );</span>
-<span class="source-line-no">1479</span><span id="line-1479">                    return m_currentElement;</span>
-<span class="source-line-no">1480</span><span id="line-1480">                }</span>
-<span class="source-line-no">1481</span><span id="line-1481">                return el;</span>
-<span class="source-line-no">1482</span><span id="line-1482">            }</span>
-<span class="source-line-no">1483</span><span id="line-1483"></span>
-<span class="source-line-no">1484</span><span id="line-1484">            //  Check if there is an attempt to do something nasty</span>
-<span class="source-line-no">1485</span><span id="line-1485">            try {</span>
-<span class="source-line-no">1486</span><span id="line-1486">                style = StringEscapeUtils.unescapeHtml4(style);</span>
-<span class="source-line-no">1487</span><span id="line-1487">                if( style != null &amp;&amp; style.contains( "javascript:" ) ) {</span>
-<span class="source-line-no">1488</span><span id="line-1488">                    LOG.debug( "Attempt to output javascript within CSS: {}", style );</span>
-<span class="source-line-no">1489</span><span id="line-1489">                    final ResourceBundle rb = Preferences.getBundle( m_context, InternationalizationManager.CORE_BUNDLE );</span>
-<span class="source-line-no">1490</span><span id="line-1490">                    return addElement( makeError( rb.getString( "markupparser.error.javascriptattempt" ) ) );</span>
-<span class="source-line-no">1491</span><span id="line-1491">                }</span>
-<span class="source-line-no">1492</span><span id="line-1492">            } catch( final NumberFormatException e ) {</span>
-<span class="source-line-no">1493</span><span id="line-1493">                //  If there are unknown entities, we don't want the parser to stop.</span>
-<span class="source-line-no">1494</span><span id="line-1494">                final ResourceBundle rb = Preferences.getBundle( m_context, InternationalizationManager.CORE_BUNDLE );</span>
-<span class="source-line-no">1495</span><span id="line-1495">                final String msg = MessageFormat.format( rb.getString( "markupparser.error.parserfailure"), e.getMessage() );</span>
-<span class="source-line-no">1496</span><span id="line-1496">                return addElement( makeError( msg ) );</span>
-<span class="source-line-no">1497</span><span id="line-1497">            }</span>
-<span class="source-line-no">1498</span><span id="line-1498"></span>
-<span class="source-line-no">1499</span><span id="line-1499">            //  Decide if we should open a div or a span?</span>
-<span class="source-line-no">1500</span><span id="line-1500">            final String eol = peekAheadLine();</span>
-<span class="source-line-no">1501</span><span id="line-1501"></span>
-<span class="source-line-no">1502</span><span id="line-1502">            if( !eol.trim().isEmpty() ) {</span>
-<span class="source-line-no">1503</span><span id="line-1503">                // There is stuff after the class</span>
-<span class="source-line-no">1504</span><span id="line-1504">                el = new Element("span");</span>
-<span class="source-line-no">1505</span><span id="line-1505">                m_styleStack.push( Boolean.TRUE );</span>
-<span class="source-line-no">1506</span><span id="line-1506">            } else {</span>
-<span class="source-line-no">1507</span><span id="line-1507">                startBlockLevel();</span>
-<span class="source-line-no">1508</span><span id="line-1508">                el = new Element("div");</span>
-<span class="source-line-no">1509</span><span id="line-1509">                m_styleStack.push( Boolean.FALSE );</span>
-<span class="source-line-no">1510</span><span id="line-1510">            }</span>
-<span class="source-line-no">1511</span><span id="line-1511"></span>
-<span class="source-line-no">1512</span><span id="line-1512">            if( style != null ) el.setAttribute("style", style);</span>
-<span class="source-line-no">1513</span><span id="line-1513">            if( clazz != null ) el.setAttribute("class", clazz);</span>
-<span class="source-line-no">1514</span><span id="line-1514">            return pushElement( el );</span>
-<span class="source-line-no">1515</span><span id="line-1515">        }</span>
-<span class="source-line-no">1516</span><span id="line-1516">        pushBack( ch );</span>
-<span class="source-line-no">1517</span><span id="line-1517">        return el;</span>
-<span class="source-line-no">1518</span><span id="line-1518">    }</span>
-<span class="source-line-no">1519</span><span id="line-1519"></span>
-<span class="source-line-no">1520</span><span id="line-1520">    private Element handleSlash( ) throws IOException {</span>
-<span class="source-line-no">1521</span><span id="line-1521">        final int ch = nextToken();</span>
-<span class="source-line-no">1522</span><span id="line-1522">        pushBack( ch );</span>
-<span class="source-line-no">1523</span><span id="line-1523">        if( ch == '%' &amp;&amp; !m_styleStack.isEmpty() ) {</span>
-<span class="source-line-no">1524</span><span id="line-1524">            return handleDiv( true );</span>
-<span class="source-line-no">1525</span><span id="line-1525">        }</span>
+<span class="source-line-no">1475</span><span id="line-1475">                        Element div = m_currentElement;</span>
+<span class="source-line-no">1476</span><span id="line-1476">                        while( div != null &amp;&amp; !"div".equals( div.getName() ) ) {</span>
+<span class="source-line-no">1477</span><span id="line-1477">                            div = div.getParentElement();</span>
+<span class="source-line-no">1478</span><span id="line-1478">                        }</span>
+<span class="source-line-no">1479</span><span id="line-1479">                        el = popElement( "div" );</span>
+<span class="source-line-no">1480</span><span id="line-1480">                        if( div != null ) {</span>
+<span class="source-line-no">1481</span><span id="line-1481">                            paragraphify( div );</span>
+<span class="source-line-no">1482</span><span id="line-1482">                        }</span>
+<span class="source-line-no">1483</span><span id="line-1483">                    }</span>
+<span class="source-line-no">1484</span><span id="line-1484">                } catch( final EmptyStackException e ) {</span>
+<span class="source-line-no">1485</span><span id="line-1485">                    LOG.debug( "Page '" + m_context.getName() + "' closes a %%-block that has not been opened." );</span>
+<span class="source-line-no">1486</span><span id="line-1486">                    return m_currentElement;</span>
+<span class="source-line-no">1487</span><span id="line-1487">                }</span>
+<span class="source-line-no">1488</span><span id="line-1488">                return el;</span>
+<span class="source-line-no">1489</span><span id="line-1489">            }</span>
+<span class="source-line-no">1490</span><span id="line-1490"></span>
+<span class="source-line-no">1491</span><span id="line-1491">            //  Check if there is an attempt to do something nasty</span>
+<span class="source-line-no">1492</span><span id="line-1492">            try {</span>
+<span class="source-line-no">1493</span><span id="line-1493">                style = StringEscapeUtils.unescapeHtml4(style);</span>
+<span class="source-line-no">1494</span><span id="line-1494">                if( style != null &amp;&amp; style.contains( "javascript:" ) ) {</span>
+<span class="source-line-no">1495</span><span id="line-1495">                    LOG.debug( "Attempt to output javascript within CSS: {}", style );</span>
+<span class="source-line-no">1496</span><span id="line-1496">                    final ResourceBundle rb = Preferences.getBundle( m_context, InternationalizationManager.CORE_BUNDLE );</span>
+<span class="source-line-no">1497</span><span id="line-1497">                    return addElement( makeError( rb.getString( "markupparser.error.javascriptattempt" ) ) );</span>
+<span class="source-line-no">1498</span><span id="line-1498">                }</span>
+<span class="source-line-no">1499</span><span id="line-1499">            } catch( final NumberFormatException e ) {</span>
+<span class="source-line-no">1500</span><span id="line-1500">                //  If there are unknown entities, we don't want the parser to stop.</span>
+<span class="source-line-no">1501</span><span id="line-1501">                final ResourceBundle rb = Preferences.getBundle( m_context, InternationalizationManager.CORE_BUNDLE );</span>
+<span class="source-line-no">1502</span><span id="line-1502">                final String msg = MessageFormat.format( rb.getString( "markupparser.error.parserfailure"), e.getMessage() );</span>
+<span class="source-line-no">1503</span><span id="line-1503">                return addElement( makeError( msg ) );</span>
+<span class="source-line-no">1504</span><span id="line-1504">            }</span>
+<span class="source-line-no">1505</span><span id="line-1505"></span>
+<span class="source-line-no">1506</span><span id="line-1506">            //  Decide if we should open a div or a span?</span>
+<span class="source-line-no">1507</span><span id="line-1507">            final String eol = peekAheadLine();</span>
+<span class="source-line-no">1508</span><span id="line-1508"></span>
+<span class="source-line-no">1509</span><span id="line-1509">            if( !eol.trim().isEmpty() ) {</span>
+<span class="source-line-no">1510</span><span id="line-1510">                // There is stuff after the class</span>
+<span class="source-line-no">1511</span><span id="line-1511">                el = new Element("span");</span>
+<span class="source-line-no">1512</span><span id="line-1512">                m_styleStack.push( Boolean.TRUE );</span>
+<span class="source-line-no">1513</span><span id="line-1513">            } else {</span>
+<span class="source-line-no">1514</span><span id="line-1514">                startBlockLevel();</span>
+<span class="source-line-no">1515</span><span id="line-1515">                el = new Element("div");</span>
+<span class="source-line-no">1516</span><span id="line-1516">                m_styleStack.push( Boolean.FALSE );</span>
+<span class="source-line-no">1517</span><span id="line-1517">            }</span>
+<span class="source-line-no">1518</span><span id="line-1518"></span>
+<span class="source-line-no">1519</span><span id="line-1519">            if( style != null ) el.setAttribute("style", style);</span>
+<span class="source-line-no">1520</span><span id="line-1520">            if( clazz != null ) el.setAttribute("class", clazz);</span>
+<span class="source-line-no">1521</span><span id="line-1521">            return pushElement( el );</span>
+<span class="source-line-no">1522</span><span id="line-1522">        }</span>
+<span class="source-line-no">1523</span><span id="line-1523">        pushBack( ch );</span>
+<span class="source-line-no">1524</span><span id="line-1524">        return el;</span>
+<span class="source-line-no">1525</span><span id="line-1525">    }</span>
 <span class="source-line-no">1526</span><span id="line-1526"></span>
-<span class="source-line-no">1527</span><span id="line-1527">        return null;</span>
-<span class="source-line-no">1528</span><span id="line-1528">    }</span>
-<span class="source-line-no">1529</span><span id="line-1529"></span>
-<span class="source-line-no">1530</span><span id="line-1530">    private Element handleBar( final boolean newLine ) throws IOException {</span>
-<span class="source-line-no">1531</span><span id="line-1531">        Element el;</span>
-<span class="source-line-no">1532</span><span id="line-1532">        if( !m_istable &amp;&amp; !newLine ) {</span>
-<span class="source-line-no">1533</span><span id="line-1533">            return null;</span>
-<span class="source-line-no">1534</span><span id="line-1534">        }</span>
-<span class="source-line-no">1535</span><span id="line-1535"></span>
-<span class="source-line-no">1536</span><span id="line-1536">        //  If the bar is in the first column, we will either start a new table or continue the old one.</span>
-<span class="source-line-no">1537</span><span id="line-1537">        if( newLine ) {</span>
-<span class="source-line-no">1538</span><span id="line-1538">            if( !m_istable ) {</span>
-<span class="source-line-no">1539</span><span id="line-1539">                startBlockLevel();</span>
-<span class="source-line-no">1540</span><span id="line-1540">                el = pushElement( new Element("table").setAttribute("class","wikitable").setAttribute("border","1") );</span>
-<span class="source-line-no">1541</span><span id="line-1541">                m_istable = true;</span>
-<span class="source-line-no">1542</span><span id="line-1542">                m_rowNum = 0;</span>
-<span class="source-line-no">1543</span><span id="line-1543">            }</span>
-<span class="source-line-no">1544</span><span id="line-1544"></span>
-<span class="source-line-no">1545</span><span id="line-1545">            m_rowNum++;</span>
-<span class="source-line-no">1546</span><span id="line-1546">            final Element tr = ( m_rowNum % 2 != 0 )</span>
-<span class="source-line-no">1547</span><span id="line-1547">                       ? new Element("tr").setAttribute("class", "odd")</span>
-<span class="source-line-no">1548</span><span id="line-1548">                       : new Element("tr");</span>
-<span class="source-line-no">1549</span><span id="line-1549">            el = pushElement( tr );</span>
-<span class="source-line-no">1550</span><span id="line-1550">        }</span>
+<span class="source-line-no">1527</span><span id="line-1527">    private Element handleSlash( ) throws IOException {</span>
+<span class="source-line-no">1528</span><span id="line-1528">        final int ch = nextToken();</span>
+<span class="source-line-no">1529</span><span id="line-1529">        pushBack( ch );</span>
+<span class="source-line-no">1530</span><span id="line-1530">        if( ch == '%' &amp;&amp; !m_styleStack.isEmpty() ) {</span>
+<span class="source-line-no">1531</span><span id="line-1531">            return handleDiv( true );</span>
+<span class="source-line-no">1532</span><span id="line-1532">        }</span>
+<span class="source-line-no">1533</span><span id="line-1533"></span>
+<span class="source-line-no">1534</span><span id="line-1534">        return null;</span>
+<span class="source-line-no">1535</span><span id="line-1535">    }</span>
+<span class="source-line-no">1536</span><span id="line-1536"></span>
+<span class="source-line-no">1537</span><span id="line-1537">    private Element handleBar( final boolean newLine ) throws IOException {</span>
+<span class="source-line-no">1538</span><span id="line-1538">        Element el;</span>
+<span class="source-line-no">1539</span><span id="line-1539">        if( !m_istable &amp;&amp; !newLine ) {</span>
+<span class="source-line-no">1540</span><span id="line-1540">            return null;</span>
+<span class="source-line-no">1541</span><span id="line-1541">        }</span>
+<span class="source-line-no">1542</span><span id="line-1542"></span>
+<span class="source-line-no">1543</span><span id="line-1543">        //  If the bar is in the first column, we will either start a new table or continue the old one.</span>
+<span class="source-line-no">1544</span><span id="line-1544">        if( newLine ) {</span>
+<span class="source-line-no">1545</span><span id="line-1545">            if( !m_istable ) {</span>
+<span class="source-line-no">1546</span><span id="line-1546">                startBlockLevel();</span>
+<span class="source-line-no">1547</span><span id="line-1547">                el = pushElement( new Element("table").setAttribute("class","wikitable").setAttribute("border","1") );</span>
+<span class="source-line-no">1548</span><span id="line-1548">                m_istable = true;</span>
+<span class="source-line-no">1549</span><span id="line-1549">                m_rowNum = 0;</span>
+<span class="source-line-no">1550</span><span id="line-1550">            }</span>
 <span class="source-line-no">1551</span><span id="line-1551"></span>
-<span class="source-line-no">1552</span><span id="line-1552">        //  Check out which table cell element to start; a header element (th) or a regular element (td).</span>
-<span class="source-line-no">1553</span><span id="line-1553">        final int ch = nextToken();</span>
-<span class="source-line-no">1554</span><span id="line-1554">        if( ch == '|' ) {</span>
-<span class="source-line-no">1555</span><span id="line-1555">            if( !newLine ) {</span>
-<span class="source-line-no">1556</span><span id="line-1556">                el = popElement("th");</span>
-<span class="source-line-no">1557</span><span id="line-1557">                if( el == null ) popElement("td");</span>
-<span class="source-line-no">1558</span><span id="line-1558">            }</span>
-<span class="source-line-no">1559</span><span id="line-1559">            el = pushElement( new Element("th") );</span>
-<span class="source-line-no">1560</span><span id="line-1560">        } else {</span>
-<span class="source-line-no">1561</span><span id="line-1561">            if( !newLine ) {</span>
-<span class="source-line-no">1562</span><span id="line-1562">                el = popElement( "td" );</span>
-<span class="source-line-no">1563</span><span id="line-1563">                if( el == null ) popElement( "th" );</span>
-<span class="source-line-no">1564</span><span id="line-1564">            }</span>
-<span class="source-line-no">1565</span><span id="line-1565">            el = pushElement( new Element("td") );</span>
-<span class="source-line-no">1566</span><span id="line-1566">            pushBack( ch );</span>
-<span class="source-line-no">1567</span><span id="line-1567">        }</span>
-<span class="source-line-no">1568</span><span id="line-1568">        return el;</span>
-<span class="source-line-no">1569</span><span id="line-1569">    }</span>
-<span class="source-line-no">1570</span><span id="line-1570"></span>
-<span class="source-line-no">1571</span><span id="line-1571">    /**</span>
-<span class="source-line-no">1572</span><span id="line-1572">     *  Generic escape of next character or entity.</span>
-<span class="source-line-no">1573</span><span id="line-1573">     */</span>
-<span class="source-line-no">1574</span><span id="line-1574">    private Element handleTilde() throws IOException {</span>
-<span class="source-line-no">1575</span><span id="line-1575">        final int ch = nextToken();</span>
-<span class="source-line-no">1576</span><span id="line-1576"></span>
-<span class="source-line-no">1577</span><span id="line-1577">        if( ch == ' ' ) {</span>
-<span class="source-line-no">1578</span><span id="line-1578">            if( m_wysiwygEditorMode ) {</span>
-<span class="source-line-no">1579</span><span id="line-1579">                m_plainTextBuf.append( "~ " );</span>
-<span class="source-line-no">1580</span><span id="line-1580">            }</span>
-<span class="source-line-no">1581</span><span id="line-1581">            return m_currentElement;</span>
-<span class="source-line-no">1582</span><span id="line-1582">        }</span>
+<span class="source-line-no">1552</span><span id="line-1552">            m_rowNum++;</span>
+<span class="source-line-no">1553</span><span id="line-1553">            final Element tr = ( m_rowNum % 2 != 0 )</span>
+<span class="source-line-no">1554</span><span id="line-1554">                       ? new Element("tr").setAttribute("class", "odd")</span>
+<span class="source-line-no">1555</span><span id="line-1555">                       : new Element("tr");</span>
+<span class="source-line-no">1556</span><span id="line-1556">            el = pushElement( tr );</span>
+<span class="source-line-no">1557</span><span id="line-1557">        }</span>
+<span class="source-line-no">1558</span><span id="line-1558"></span>
+<span class="source-line-no">1559</span><span id="line-1559">        //  Check out which table cell element to start; a header element (th) or a regular element (td).</span>
+<span class="source-line-no">1560</span><span id="line-1560">        final int ch = nextToken();</span>
+<span class="source-line-no">1561</span><span id="line-1561">        if( ch == '|' ) {</span>
+<span class="source-line-no">1562</span><span id="line-1562">            if( !newLine ) {</span>
+<span class="source-line-no">1563</span><span id="line-1563">                el = popElement("th");</span>
+<span class="source-line-no">1564</span><span id="line-1564">                if( el == null ) popElement("td");</span>
+<span class="source-line-no">1565</span><span id="line-1565">            }</span>
+<span class="source-line-no">1566</span><span id="line-1566">            el = pushElement( new Element("th") );</span>
+<span class="source-line-no">1567</span><span id="line-1567">        } else {</span>
+<span class="source-line-no">1568</span><span id="line-1568">            if( !newLine ) {</span>
+<span class="source-line-no">1569</span><span id="line-1569">                el = popElement( "td" );</span>
+<span class="source-line-no">1570</span><span id="line-1570">                if( el == null ) popElement( "th" );</span>
+<span class="source-line-no">1571</span><span id="line-1571">            }</span>
+<span class="source-line-no">1572</span><span id="line-1572">            el = pushElement( new Element("td") );</span>
+<span class="source-line-no">1573</span><span id="line-1573">            pushBack( ch );</span>
+<span class="source-line-no">1574</span><span id="line-1574">        }</span>
+<span class="source-line-no">1575</span><span id="line-1575">        return el;</span>
+<span class="source-line-no">1576</span><span id="line-1576">    }</span>
+<span class="source-line-no">1577</span><span id="line-1577"></span>
+<span class="source-line-no">1578</span><span id="line-1578">    /**</span>
+<span class="source-line-no">1579</span><span id="line-1579">     *  Generic escape of next character or entity.</span>
+<span class="source-line-no">1580</span><span id="line-1580">     */</span>
+<span class="source-line-no">1581</span><span id="line-1581">    private Element handleTilde() throws IOException {</span>
+<span class="source-line-no">1582</span><span id="line-1582">        final int ch = nextToken();</span>
 <span class="source-line-no">1583</span><span id="line-1583"></span>
-<span class="source-line-no">1584</span><span id="line-1584">        if( ch == '|' || ch == '~' || ch == '\\' || ch == '*' || ch == '#' ||</span>
-<span class="source-line-no">1585</span><span id="line-1585">            ch == '-' || ch == '!' || ch == '\'' || ch == '_' || ch == '[' ||</span>
-<span class="source-line-no">1586</span><span id="line-1586">            ch == '{' || ch == ']' || ch == '}' || ch == '%' ) {</span>
-<span class="source-line-no">1587</span><span id="line-1587">            if( m_wysiwygEditorMode ) {</span>
-<span class="source-line-no">1588</span><span id="line-1588">                m_plainTextBuf.append( '~' );</span>
-<span class="source-line-no">1589</span><span id="line-1589">            }</span>
-<span class="source-line-no">1590</span><span id="line-1590">            m_plainTextBuf.append( ( char ) ch );</span>
-<span class="source-line-no">1591</span><span id="line-1591">            m_plainTextBuf.append( readWhile( "" + ( char ) ch ) );</span>
-<span class="source-line-no">1592</span><span id="line-1592">            return m_currentElement;</span>
-<span class="source-line-no">1593</span><span id="line-1593">        }</span>
-<span class="source-line-no">1594</span><span id="line-1594">        // No escape.</span>
-<span class="source-line-no">1595</span><span id="line-1595">        pushBack( ch );</span>
-<span class="source-line-no">1596</span><span id="line-1596">        return null;</span>
-<span class="source-line-no">1597</span><span id="line-1597">    }</span>
-<span class="source-line-no">1598</span><span id="line-1598"></span>
-<span class="source-line-no">1599</span><span id="line-1599">    private void fillBuffer( final Element startElement ) throws IOException {</span>
-<span class="source-line-no">1600</span><span id="line-1600">        m_currentElement = startElement;</span>
-<span class="source-line-no">1601</span><span id="line-1601">        m_newLine = true;</span>
-<span class="source-line-no">1602</span><span id="line-1602">        boolean quitReading = false;</span>
-<span class="source-line-no">1603</span><span id="line-1603">        disableOutputEscaping();</span>
-<span class="source-line-no">1604</span><span id="line-1604">        while( !quitReading ) {</span>
-<span class="source-line-no">1605</span><span id="line-1605">            final int ch = nextToken();</span>
-<span class="source-line-no">1606</span><span id="line-1606">            if( ch == -1 ) {</span>
-<span class="source-line-no">1607</span><span id="line-1607">                break;</span>
-<span class="source-line-no">1608</span><span id="line-1608">            }</span>
-<span class="source-line-no">1609</span><span id="line-1609"></span>
-<span class="source-line-no">1610</span><span id="line-1610">            //  Check if we're actually ending the preformatted mode. We still must do an entity transformation here.</span>
-<span class="source-line-no">1611</span><span id="line-1611">            if( m_isEscaping ) {</span>
-<span class="source-line-no">1612</span><span id="line-1612">                if( ch == '}' ) {</span>
-<span class="source-line-no">1613</span><span id="line-1613">                    if( handleClosebrace() == null ) m_plainTextBuf.append( (char) ch );</span>
-<span class="source-line-no">1614</span><span id="line-1614">                } else if( ch == -1 ) {</span>
-<span class="source-line-no">1615</span><span id="line-1615">                    quitReading = true;</span>
-<span class="source-line-no">1616</span><span id="line-1616">                } else if( ch == '\r' ) {</span>
-<span class="source-line-no">1617</span><span id="line-1617">                    // DOS line feeds we ignore.</span>
-<span class="source-line-no">1618</span><span id="line-1618">                } else if( ch == '&lt;' ) {</span>
-<span class="source-line-no">1619</span><span id="line-1619">                    m_plainTextBuf.append( "&amp;lt;" );</span>
-<span class="source-line-no">1620</span><span id="line-1620">                } else if( ch == '&gt;' ) {</span>
-<span class="source-line-no">1621</span><span id="line-1621">                    m_plainTextBuf.append( "&amp;gt;" );</span>
-<span class="source-line-no">1622</span><span id="line-1622">                } else if( ch == '&amp;' ) {</span>
-<span class="source-line-no">1623</span><span id="line-1623">                    m_plainTextBuf.append( "&amp;amp;" );</span>
-<span class="source-line-no">1624</span><span id="line-1624">                } else if( ch == '~' ) {</span>
-<span class="source-line-no">1625</span><span id="line-1625">                    String braces = readWhile( "}" );</span>
-<span class="source-line-no">1626</span><span id="line-1626">                    if( braces.length() &gt;= 3 ) {</span>
-<span class="source-line-no">1627</span><span id="line-1627">                        m_plainTextBuf.append( "}}}" );</span>
-<span class="source-line-no">1628</span><span id="line-1628">                        braces = braces.substring(3);</span>
-<span class="source-line-no">1629</span><span id="line-1629">                    } else {</span>
-<span class="source-line-no">1630</span><span id="line-1630">                        m_plainTextBuf.append( (char) ch );</span>
-<span class="source-line-no">1631</span><span id="line-1631">                    }</span>
-<span class="source-line-no">1632</span><span id="line-1632"></span>
-<span class="source-line-no">1633</span><span id="line-1633">                    for( int i = braces.length()-1; i &gt;= 0; i-- ) {</span>
-<span class="source-line-no">1634</span><span id="line-1634">                        pushBack( braces.charAt( i ) );</span>
-<span class="source-line-no">1635</span><span id="line-1635">                    }</span>
-<span class="source-line-no">1636</span><span id="line-1636">                } else {</span>
-<span class="source-line-no">1637</span><span id="line-1637">                    m_plainTextBuf.append( (char) ch );</span>
-<span class="source-line-no">1638</span><span id="line-1638">                }</span>
+<span class="source-line-no">1584</span><span id="line-1584">        if( ch == ' ' ) {</span>
+<span class="source-line-no">1585</span><span id="line-1585">            if( m_wysiwygEditorMode ) {</span>
+<span class="source-line-no">1586</span><span id="line-1586">                m_plainTextBuf.append( "~ " );</span>
+<span class="source-line-no">1587</span><span id="line-1587">            }</span>
+<span class="source-line-no">1588</span><span id="line-1588">            return m_currentElement;</span>
+<span class="source-line-no">1589</span><span id="line-1589">        }</span>
+<span class="source-line-no">1590</span><span id="line-1590"></span>
+<span class="source-line-no">1591</span><span id="line-1591">        if( ch == '|' || ch == '~' || ch == '\\' || ch == '*' || ch == '#' ||</span>
+<span class="source-line-no">1592</span><span id="line-1592">            ch == '-' || ch == '!' || ch == '\'' || ch == '_' || ch == '[' ||</span>
+<span class="source-line-no">1593</span><span id="line-1593">            ch == '{' || ch == ']' || ch == '}' || ch == '%' ) {</span>
+<span class="source-line-no">1594</span><span id="line-1594">            if( m_wysiwygEditorMode ) {</span>
+<span class="source-line-no">1595</span><span id="line-1595">                m_plainTextBuf.append( '~' );</span>
+<span class="source-line-no">1596</span><span id="line-1596">            }</span>
+<span class="source-line-no">1597</span><span id="line-1597">            m_plainTextBuf.append( ( char ) ch );</span>
+<span class="source-line-no">1598</span><span id="line-1598">            m_plainTextBuf.append( readWhile( "" + ( char ) ch ) );</span>
+<span class="source-line-no">1599</span><span id="line-1599">            return m_currentElement;</span>
+<span class="source-line-no">1600</span><span id="line-1600">        }</span>
+<span class="source-line-no">1601</span><span id="line-1601">        // No escape.</span>
+<span class="source-line-no">1602</span><span id="line-1602">        pushBack( ch );</span>
+<span class="source-line-no">1603</span><span id="line-1603">        return null;</span>
+<span class="source-line-no">1604</span><span id="line-1604">    }</span>
+<span class="source-line-no">1605</span><span id="line-1605"></span>
+<span class="source-line-no">1606</span><span id="line-1606">    private void fillBuffer( final Element startElement ) throws IOException {</span>
+<span class="source-line-no">1607</span><span id="line-1607">        m_currentElement = startElement;</span>
+<span class="source-line-no">1608</span><span id="line-1608">        m_newLine = true;</span>
+<span class="source-line-no">1609</span><span id="line-1609">        boolean quitReading = false;</span>
+<span class="source-line-no">1610</span><span id="line-1610">        disableOutputEscaping();</span>
+<span class="source-line-no">1611</span><span id="line-1611">        while( !quitReading ) {</span>
+<span class="source-line-no">1612</span><span id="line-1612">            final int ch = nextToken();</span>
+<span class="source-line-no">1613</span><span id="line-1613">            if( ch == -1 ) {</span>
+<span class="source-line-no">1614</span><span id="line-1614">                break;</span>
+<span class="source-line-no">1615</span><span id="line-1615">            }</span>
+<span class="source-line-no">1616</span><span id="line-1616"></span>
+<span class="source-line-no">1617</span><span id="line-1617">            //  Check if we're actually ending the preformatted mode. We still must do an entity transformation here.</span>
+<span class="source-line-no">1618</span><span id="line-1618">            if( m_isEscaping ) {</span>
+<span class="source-line-no">1619</span><span id="line-1619">                if( ch == '}' ) {</span>
+<span class="source-line-no">1620</span><span id="line-1620">                    if( handleClosebrace() == null ) m_plainTextBuf.append( (char) ch );</span>
+<span class="source-line-no">1621</span><span id="line-1621">                } else if( ch == -1 ) {</span>
+<span class="source-line-no">1622</span><span id="line-1622">                    quitReading = true;</span>
+<span class="source-line-no">1623</span><span id="line-1623">                } else if( ch == '\r' ) {</span>
+<span class="source-line-no">1624</span><span id="line-1624">                    // DOS line feeds we ignore.</span>
+<span class="source-line-no">1625</span><span id="line-1625">                } else if( ch == '&lt;' ) {</span>
+<span class="source-line-no">1626</span><span id="line-1626">                    m_plainTextBuf.append( "&amp;lt;" );</span>
+<span class="source-line-no">1627</span><span id="line-1627">                } else if( ch == '&gt;' ) {</span>
+<span class="source-line-no">1628</span><span id="line-1628">                    m_plainTextBuf.append( "&amp;gt;" );</span>
+<span class="source-line-no">1629</span><span id="line-1629">                } else if( ch == '&amp;' ) {</span>
+<span class="source-line-no">1630</span><span id="line-1630">                    m_plainTextBuf.append( "&amp;amp;" );</span>
+<span class="source-line-no">1631</span><span id="line-1631">                } else if( ch == '~' ) {</span>
+<span class="source-line-no">1632</span><span id="line-1632">                    String braces = readWhile( "}" );</span>
+<span class="source-line-no">1633</span><span id="line-1633">                    if( braces.length() &gt;= 3 ) {</span>
+<span class="source-line-no">1634</span><span id="line-1634">                        m_plainTextBuf.append( "}}}" );</span>
+<span class="source-line-no">1635</span><span id="line-1635">                        braces = braces.substring(3);</span>
+<span class="source-line-no">1636</span><span id="line-1636">                    } else {</span>
+<span class="source-line-no">1637</span><span id="line-1637">                        m_plainTextBuf.append( (char) ch );</span>
+<span class="source-line-no">1638</span><span id="line-1638">                    }</span>
 <span class="source-line-no">1639</span><span id="line-1639"></span>
-<span class="source-line-no">1640</span><span id="line-1640">                continue;</span>
-<span class="source-line-no">1641</span><span id="line-1641">            }</span>
-<span class="source-line-no">1642</span><span id="line-1642"></span>
-<span class="source-line-no">1643</span><span id="line-1643">            //  An empty line stops a list</span>
-<span class="source-line-no">1644</span><span id="line-1644">            if( m_newLine &amp;&amp; ch != '*' &amp;&amp; ch != '#' &amp;&amp; ch != ' ' &amp;&amp; m_genlistlevel &gt; 0 ) {</span>
-<span class="source-line-no">1645</span><span id="line-1645">                m_plainTextBuf.append(unwindGeneralList());</span>
-<span class="source-line-no">1646</span><span id="line-1646">            }</span>
-<span class="source-line-no">1647</span><span id="line-1647"></span>
-<span class="source-line-no">1648</span><span id="line-1648">            if( m_newLine &amp;&amp; ch != '|' &amp;&amp; m_istable ) {</span>
-<span class="source-line-no">1649</span><span id="line-1649">                popElement( "table" );</span>
-<span class="source-line-no">1650</span><span id="line-1650">                m_istable = false;</span>
-<span class="source-line-no">1651</span><span id="line-1651">            }</span>
-<span class="source-line-no">1652</span><span id="line-1652"></span>
-<span class="source-line-no">1653</span><span id="line-1653">            int skip = IGNORE;</span>
-<span class="source-line-no">1654</span><span id="line-1654">            //  Do the actual parsing and catch any errors.</span>
-<span class="source-line-no">1655</span><span id="line-1655">            try {</span>
-<span class="source-line-no">1656</span><span id="line-1656">                skip = parseToken( ch );</span>
-<span class="source-line-no">1657</span><span id="line-1657">            } catch( final IllegalDataException e ) {</span>
-<span class="source-line-no">1658</span><span id="line-1658">                LOG.info( "Page {} contains data which cannot be added to DOM tree: {}", m_context.getPage().getName(), e.getMessage() );</span>
-<span class="source-line-no">1659</span><span id="line-1659">                makeError( "Error: " + cleanupSuspectData( e.getMessage() ) );</span>
-<span class="source-line-no">1660</span><span id="line-1660">            }</span>
-<span class="source-line-no">1661</span><span id="line-1661"></span>
-<span class="source-line-no">1662</span><span id="line-1662">            // The idea is as follows:  If the handler method returns an element (el != null), it is assumed that it</span>
-<span class="source-line-no">1663</span><span id="line-1663">            // has been added in the stack.  Otherwise, the character is added as is to the plaintext buffer.</span>
-<span class="source-line-no">1664</span><span id="line-1664">            //</span>
-<span class="source-line-no">1665</span><span id="line-1665">            // For the transition phase, if s != null, it also gets added in the plaintext buffer.</span>
-<span class="source-line-no">1666</span><span id="line-1666">            switch( skip ) {</span>
-<span class="source-line-no">1667</span><span id="line-1667">                case ELEMENT:</span>
-<span class="source-line-no">1668</span><span id="line-1668">                    m_newLine = false;</span>
-<span class="source-line-no">1669</span><span id="line-1669">                    break;</span>
-<span class="source-line-no">1670</span><span id="line-1670"></span>
-<span class="source-line-no">1671</span><span id="line-1671">                case CHARACTER:</span>
-<span class="source-line-no">1672</span><span id="line-1672">                    m_plainTextBuf.append( (char) ch );</span>
-<span class="source-line-no">1673</span><span id="line-1673">                    m_newLine = false;</span>
-<span class="source-line-no">1674</span><span id="line-1674">                    break;</span>
-<span class="source-line-no">1675</span><span id="line-1675"></span>
-<span class="source-line-no">1676</span><span id="line-1676">                case IGNORE:</span>
-<span class="source-line-no">1677</span><span id="line-1677">                default:</span>
-<span class="source-line-no">1678</span><span id="line-1678">                    break;</span>
-<span class="source-line-no">1679</span><span id="line-1679">            }</span>
-<span class="source-line-no">1680</span><span id="line-1680">        }</span>
-<span class="source-line-no">1681</span><span id="line-1681"></span>
-<span class="source-line-no">1682</span><span id="line-1682">        closeHeadings();</span>
-<span class="source-line-no">1683</span><span id="line-1683">        popElement( "domroot" );</span>
-<span class="source-line-no">1684</span><span id="line-1684">    }</span>
-<span class="source-line-no">1685</span><span id="line-1685"></span>
-<span class="source-line-no">1686</span><span id="line-1686">    private String cleanupSuspectData( final String s ) {</span>
-<span class="source-line-no">1687</span><span id="line-1687">        final StringBuilder sb = new StringBuilder( s.length() );</span>
-<span class="source-line-no">1688</span><span id="line-1688">        for( int i = 0; i &lt; s.length(); i++ ) {</span>
-<span class="source-line-no">1689</span><span id="line-1689">            final char c = s.charAt(i);</span>
-<span class="source-line-no">1690</span><span id="line-1690">            if( Verifier.isXMLCharacter( c ) ) sb.append( c );</span>
-<span class="source-line-no">1691</span><span id="line-1691">            else sb.append( "0x" ).append( Integer.toString( c, 16 ).toUpperCase() );</span>
-<span class="source-line-no">1692</span><span id="line-1692">        }</span>
-<span class="source-line-no">1693</span><span id="line-1693"></span>
-<span class="source-line-no">1694</span><span id="line-1694">        return sb.toString();</span>
-<span class="source-line-no">1695</span><span id="line-1695">    }</span>
-<span class="source-line-no">1696</span><span id="line-1696"></span>
-<span class="source-line-no">1697</span><span id="line-1697">    /** The token is a plain character. */</span>
-<span class="source-line-no">1698</span><span id="line-1698">    protected static final int CHARACTER = 0;</span>
-<span class="source-line-no">1699</span><span id="line-1699"></span>
-<span class="source-line-no">1700</span><span id="line-1700">    /** The token is a wikimarkup element. */</span>
-<span class="source-line-no">1701</span><span id="line-1701">    protected static final int ELEMENT   = 1;</span>
-<span class="source-line-no">1702</span><span id="line-1702"></span>
-<span class="source-line-no">1703</span><span id="line-1703">    /** The token is to be ignored. */</span>
-<span class="source-line-no">1704</span><span id="line-1704">    protected static final int IGNORE    = 2;</span>
-<span class="source-line-no">1705</span><span id="line-1705"></span>
-<span class="source-line-no">1706</span><span id="line-1706">    /**</span>
-<span class="source-line-no">1707</span><span id="line-1707">     *  Return CHARACTER, if you think this was a plain character; ELEMENT, if</span>
-<span class="source-line-no">1708</span><span id="line-1708">     *  you think this was a wiki markup element, and IGNORE, if you think</span>
-<span class="source-line-no">1709</span><span id="line-1709">     *  we should ignore this altogether.</span>
-<span class="source-line-no">1710</span><span id="line-1710">     *  &lt;p&gt;</span>
-<span class="source-line-no">1711</span><span id="line-1711">     *  To add your own MarkupParser, you can override this method, but it</span>
-<span class="source-line-no">1712</span><span id="line-1712">     *  is recommended that you call super.parseToken() as well to gain advantage</span>
-<span class="source-line-no">1713</span><span id="line-1713">     *  of JSPWiki's own markup.  You can call it at the start of your own</span>
-<span class="source-line-no">1714</span><span id="line-1714">     *  parseToken() or end - it does not matter.</span>
-<span class="source-line-no">1715</span><span id="line-1715">     *</span>
-<span class="source-line-no">1716</span><span id="line-1716">     * @param ch The character under investigation</span>
-<span class="source-line-no">1717</span><span id="line-1717">     * @return {@link #ELEMENT}, {@link #CHARACTER} or {@link #IGNORE}.</span>
-<span class="source-line-no">1718</span><span id="line-1718">     * @throws IOException If parsing fails.</span>
-<span class="source-line-no">1719</span><span id="line-1719">     */</span>
-<span class="source-line-no">1720</span><span id="line-1720">    protected int parseToken( final int ch ) throws IOException {</span>
-<span class="source-line-no">1721</span><span id="line-1721">        Element el = null;</span>
-<span class="source-line-no">1722</span><span id="line-1722">        //  Now, check the incoming token.</span>
-<span class="source-line-no">1723</span><span id="line-1723">        switch( ch ) {</span>
-<span class="source-line-no">1724</span><span id="line-1724">          case '\r':</span>
-<span class="source-line-no">1725</span><span id="line-1725">            // DOS linefeeds we forget</span>
-<span class="source-line-no">1726</span><span id="line-1726">            return IGNORE;</span>
-<span class="source-line-no">1727</span><span id="line-1727"></span>
-<span class="source-line-no">1728</span><span id="line-1728">          case '\n':</span>
-<span class="source-line-no">1729</span><span id="line-1729">            //  Close things like headings, etc.</span>
-<span class="source-line-no">1730</span><span id="line-1730">            // FIXME: This is not really very fast</span>
-<span class="source-line-no">1731</span><span id="line-1731">            closeHeadings();</span>
-<span class="source-line-no">1732</span><span id="line-1732"></span>
-<span class="source-line-no">1733</span><span id="line-1733">            popElement( "dl" ); // Close definition lists.</span>
-<span class="source-line-no">1734</span><span id="line-1734">            if( m_istable ) {</span>
-<span class="source-line-no">1735</span><span id="line-1735">                popElement("tr");</span>
-<span class="source-line-no">1736</span><span id="line-1736">            }</span>
-<span class="source-line-no">1737</span><span id="line-1737">            m_isdefinition = false;</span>
-<span class="source-line-no">1738</span><span id="line-1738">            if( m_newLine ) {</span>
-<span class="source-line-no">1739</span><span id="line-1739">                // Paragraph change.</span>
-<span class="source-line-no">1740</span><span id="line-1740">                startBlockLevel();</span>
-<span class="source-line-no">1741</span><span id="line-1741">                //  Figure out which elements cannot be enclosed inside a &lt;p&gt;&lt;/p&gt; pair according to XHTML rules.</span>
-<span class="source-line-no">1742</span><span id="line-1742">                final String nextLine = peekAheadLine();</span>
-<span class="source-line-no">1743</span><span id="line-1743">                if( nextLine.isEmpty() ||</span>
-<span class="source-line-no">1744</span><span id="line-1744">                     ( !nextLine.isEmpty() &amp;&amp;</span>
-<span class="source-line-no">1745</span><span id="line-1745">                       !nextLine.startsWith( "{{{" ) &amp;&amp;</span>
-<span class="source-line-no">1746</span><span id="line-1746">                       !nextLine.startsWith( "----" ) &amp;&amp;</span>
-<span class="source-line-no">1747</span><span id="line-1747">                       !nextLine.startsWith( "%%" ) &amp;&amp;</span>
-<span class="source-line-no">1748</span><span id="line-1748">                       "*#!;".indexOf( nextLine.charAt( 0 ) ) == -1 ) ) {</span>
-<span class="source-line-no">1749</span><span id="line-1749">                    pushElement( new Element( "p" ) );</span>
-<span class="source-line-no">1750</span><span id="line-1750">                    m_isOpenParagraph = true;</span>
-<span class="source-line-no">1751</span><span id="line-1751"></span>
-<span class="source-line-no">1752</span><span id="line-1752">                    if( m_restartitalic ) {</span>
-<span class="source-line-no">1753</span><span id="line-1753">                        pushElement( new Element( "i" ) );</span>
-<span class="source-line-no">1754</span><span id="line-1754">                        m_isitalic = true;</span>
-<span class="source-line-no">1755</span><span id="line-1755">                        m_restartitalic = false;</span>
-<span class="source-line-no">1756</span><span id="line-1756">                    }</span>
-<span class="source-line-no">1757</span><span id="line-1757">                    if( m_restartbold ) {</span>
-<span class="source-line-no">1758</span><span id="line-1758">                        pushElement( new Element( "b" ) );</span>
-<span class="source-line-no">1759</span><span id="line-1759">                        m_isbold = true;</span>
-<span class="source-line-no">1760</span><span id="line-1760">                        m_restartbold = false;</span>
-<span class="source-line-no">1761</span><span id="line-1761">                    }</span>
-<span class="source-line-no">1762</span><span id="line-1762">                }</span>
-<span class="source-line-no">1763</span><span id="line-1763">            } else {</span>
-<span class="source-line-no">1764</span><span id="line-1764">                m_plainTextBuf.append("\n");</span>
-<span class="source-line-no">1765</span><span id="line-1765">                m_newLine = true;</span>
-<span class="source-line-no">1766</span><span id="line-1766">            }</span>
-<span class="source-line-no">1767</span><span id="line-1767">            return IGNORE;</span>
-<span class="source-line-no">1768</span><span id="line-1768"></span>
-<span class="source-line-no">1769</span><span id="line-1769">          case '\\':</span>
-<span class="source-line-no">1770</span><span id="line-1770">            el = handleBackslash();</span>
-<span class="source-line-no">1771</span><span id="line-1771">            break;</span>
-<span class="source-line-no">1772</span><span id="line-1772"></span>
-<span class="source-line-no">1773</span><span id="line-1773">          case '_':</span>
-<span class="source-line-no">1774</span><span id="line-1774">            el = handleUnderscore();</span>
-<span class="source-line-no">1775</span><span id="line-1775">            break;</span>
-<span class="source-line-no">1776</span><span id="line-1776"></span>
-<span class="source-line-no">1777</span><span id="line-1777">          case '\'':</span>
-<span class="source-line-no">1778</span><span id="line-1778">            el = handleApostrophe();</span>
-<span class="source-line-no">1779</span><span id="line-1779">            break;</span>
-<span class="source-line-no">1780</span><span id="line-1780"></span>
-<span class="source-line-no">1781</span><span id="line-1781">          case '{':</span>
-<span class="source-line-no">1782</span><span id="line-1782">            el = handleOpenbrace( m_newLine );</span>
-<span class="source-line-no">1783</span><span id="line-1783">            break;</span>
-<span class="source-line-no">1784</span><span id="line-1784"></span>
-<span class="source-line-no">1785</span><span id="line-1785">          case '}':</span>
-<span class="source-line-no">1786</span><span id="line-1786">            el = handleClosebrace();</span>
-<span class="source-line-no">1787</span><span id="line-1787">            break;</span>
-<span class="source-line-no">1788</span><span id="line-1788"></span>
-<span class="source-line-no">1789</span><span id="line-1789">          case '-':</span>
-<span class="source-line-no">1790</span><span id="line-1790">            if( m_newLine ) {</span>
-<span class="source-line-no">1791</span><span id="line-1791">                el = handleDash();</span>
-<span class="source-line-no">1792</span><span id="line-1792">            }</span>
-<span class="source-line-no">1793</span><span id="line-1793">            break;</span>
-<span class="source-line-no">1794</span><span id="line-1794"></span>
-<span class="source-line-no">1795</span><span id="line-1795">          case '!':</span>
-<span class="source-line-no">1796</span><span id="line-1796">            if( m_newLine ) {</span>
-<span class="source-line-no">1797</span><span id="line-1797">                el = handleHeading();</span>
-<span class="source-line-no">1798</span><span id="line-1798">            }</span>
-<span class="source-line-no">1799</span><span id="line-1799">            break;</span>
-<span class="source-line-no">1800</span><span id="line-1800"></span>
-<span class="source-line-no">1801</span><span id="line-1801">          case ';':</span>
-<span class="source-line-no">1802</span><span id="line-1802">            if( m_newLine ) {</span>
-<span class="source-line-no">1803</span><span id="line-1803">                el = handleDefinitionList();</span>
-<span class="source-line-no">1804</span><span id="line-1804">            }</span>
-<span class="source-line-no">1805</span><span id="line-1805">            break;</span>
-<span class="source-line-no">1806</span><span id="line-1806"></span>
-<span class="source-line-no">1807</span><span id="line-1807">          case ':':</span>
-<span class="source-line-no">1808</span><span id="line-1808">            if( m_isdefinition ) {</span>
-<span class="source-line-no">1809</span><span id="line-1809">                popElement( "dt" );</span>
-<span class="source-line-no">1810</span><span id="line-1810">                el = pushElement( new Element( "dd" ) );</span>
-<span class="source-line-no">1811</span><span id="line-1811">                m_isdefinition = false;</span>
-<span class="source-line-no">1812</span><span id="line-1812">            }</span>
-<span class="source-line-no">1813</span><span id="line-1813">            break;</span>
-<span class="source-line-no">1814</span><span id="line-1814"></span>
-<span class="source-line-no">1815</span><span id="line-1815">          case '[':</span>
-<span class="source-line-no">1816</span><span id="line-1816">            el = handleOpenbracket();</span>
-<span class="source-line-no">1817</span><span id="line-1817">            break;</span>
-<span class="source-line-no">1818</span><span id="line-1818"></span>
-<span class="source-line-no">1819</span><span id="line-1819">          case '*':</span>
-<span class="source-line-no">1820</span><span id="line-1820">            if( m_newLine ) {</span>
-<span class="source-line-no">1821</span><span id="line-1821">                pushBack( '*' );</span>
-<span class="source-line-no">1822</span><span id="line-1822">                el = handleGeneralList();</span>
-<span class="source-line-no">1823</span><span id="line-1823">            }</span>
+<span class="source-line-no">1640</span><span id="line-1640">                    for( int i = braces.length()-1; i &gt;= 0; i-- ) {</span>
+<span class="source-line-no">1641</span><span id="line-1641">                        pushBack( braces.charAt( i ) );</span>
+<span class="source-line-no">1642</span><span id="line-1642">                    }</span>
+<span class="source-line-no">1643</span><span id="line-1643">                } else {</span>
+<span class="source-line-no">1644</span><span id="line-1644">                    m_plainTextBuf.append( (char) ch );</span>
+<span class="source-line-no">1645</span><span id="line-1645">                }</span>
+<span class="source-line-no">1646</span><span id="line-1646"></span>
+<span class="source-line-no">1647</span><span id="line-1647">                continue;</span>
+<span class="source-line-no">1648</span><span id="line-1648">            }</span>
+<span class="source-line-no">1649</span><span id="line-1649"></span>
+<span class="source-line-no">1650</span><span id="line-1650">            //  An empty line stops a list</span>
+<span class="source-line-no">1651</span><span id="line-1651">            if( m_newLine &amp;&amp; ch != '*' &amp;&amp; ch != '#' &amp;&amp; ch != ' ' &amp;&amp; m_genlistlevel &gt; 0 ) {</span>
+<span class="source-line-no">1652</span><span id="line-1652">                m_plainTextBuf.append(unwindGeneralList());</span>
+<span class="source-line-no">1653</span><span id="line-1653">            }</span>
+<span class="source-line-no">1654</span><span id="line-1654"></span>
+<span class="source-line-no">1655</span><span id="line-1655">            if( m_newLine &amp;&amp; ch != '|' &amp;&amp; m_istable ) {</span>
+<span class="source-line-no">1656</span><span id="line-1656">                popElement( "table" );</span>
+<span class="source-line-no">1657</span><span id="line-1657">                m_istable = false;</span>
+<span class="source-line-no">1658</span><span id="line-1658">            }</span>
+<span class="source-line-no">1659</span><span id="line-1659"></span>
+<span class="source-line-no">1660</span><span id="line-1660">            int skip = IGNORE;</span>
+<span class="source-line-no">1661</span><span id="line-1661">            //  Do the actual parsing and catch any errors.</span>
+<span class="source-line-no">1662</span><span id="line-1662">            try {</span>
+<span class="source-line-no">1663</span><span id="line-1663">                skip = parseToken( ch );</span>
+<span class="source-line-no">1664</span><span id="line-1664">            } catch( final IllegalDataException e ) {</span>
+<span class="source-line-no">1665</span><span id="line-1665">                LOG.info( "Page {} contains data which cannot be added to DOM tree: {}", m_context.getPage().getName(), e.getMessage() );</span>
+<span class="source-line-no">1666</span><span id="line-1666">                makeError( "Error: " + cleanupSuspectData( e.getMessage() ) );</span>
+<span class="source-line-no">1667</span><span id="line-1667">            }</span>
+<span class="source-line-no">1668</span><span id="line-1668"></span>
+<span class="source-line-no">1669</span><span id="line-1669">            // The idea is as follows:  If the handler method returns an element (el != null), it is assumed that it</span>
+<span class="source-line-no">1670</span><span id="line-1670">            // has been added in the stack.  Otherwise, the character is added as is to the plaintext buffer.</span>
+<span class="source-line-no">1671</span><span id="line-1671">            //</span>
+<span class="source-line-no">1672</span><span id="line-1672">            // For the transition phase, if s != null, it also gets added in the plaintext buffer.</span>
+<span class="source-line-no">1673</span><span id="line-1673">            switch( skip ) {</span>
+<span class="source-line-no">1674</span><span id="line-1674">                case ELEMENT:</span>
+<span class="source-line-no">1675</span><span id="line-1675">                    m_newLine = false;</span>
+<span class="source-line-no">1676</span><span id="line-1676">                    break;</span>
+<span class="source-line-no">1677</span><span id="line-1677"></span>
+<span class="source-line-no">1678</span><span id="line-1678">                case CHARACTER:</span>
+<span class="source-line-no">1679</span><span id="line-1679">                    m_plainTextBuf.append( (char) ch );</span>
+<span class="source-line-no">1680</span><span id="line-1680">                    m_newLine = false;</span>
+<span class="source-line-no">1681</span><span id="line-1681">                    break;</span>
+<span class="source-line-no">1682</span><span id="line-1682"></span>
+<span class="source-line-no">1683</span><span id="line-1683">                case IGNORE:</span>
+<span class="source-line-no">1684</span><span id="line-1684">                default:</span>
+<span class="source-line-no">1685</span><span id="line-1685">                    break;</span>
+<span class="source-line-no">1686</span><span id="line-1686">            }</span>
+<span class="source-line-no">1687</span><span id="line-1687">        }</span>
+<span class="source-line-no">1688</span><span id="line-1688"></span>
+<span class="source-line-no">1689</span><span id="line-1689">        closeHeadings();</span>
+<span class="source-line-no">1690</span><span id="line-1690">        popElement( "domroot" );</span>
+<span class="source-line-no">1691</span><span id="line-1691">    }</span>
+<span class="source-line-no">1692</span><span id="line-1692"></span>
+<span class="source-line-no">1693</span><span id="line-1693">    private String cleanupSuspectData( final String s ) {</span>
+<span class="source-line-no">1694</span><span id="line-1694">        final StringBuilder sb = new StringBuilder( s.length() );</span>
+<span class="source-line-no">1695</span><span id="line-1695">        for( int i = 0; i &lt; s.length(); i++ ) {</span>
+<span class="source-line-no">1696</span><span id="line-1696">            final char c = s.charAt(i);</span>
+<span class="source-line-no">1697</span><span id="line-1697">            if( Verifier.isXMLCharacter( c ) ) sb.append( c );</span>
+<span class="source-line-no">1698</span><span id="line-1698">            else sb.append( "0x" ).append( Integer.toString( c, 16 ).toUpperCase() );</span>
+<span class="source-line-no">1699</span><span id="line-1699">        }</span>
+<span class="source-line-no">1700</span><span id="line-1700"></span>
+<span class="source-line-no">1701</span><span id="line-1701">        return sb.toString();</span>
+<span class="source-line-no">1702</span><span id="line-1702">    }</span>
+<span class="source-line-no">1703</span><span id="line-1703"></span>
+<span class="source-line-no">1704</span><span id="line-1704">    /** The token is a plain character. */</span>
+<span class="source-line-no">1705</span><span id="line-1705">    protected static final int CHARACTER = 0;</span>
+<span class="source-line-no">1706</span><span id="line-1706"></span>
+<span class="source-line-no">1707</span><span id="line-1707">    /** The token is a wikimarkup element. */</span>
+<span class="source-line-no">1708</span><span id="line-1708">    protected static final int ELEMENT   = 1;</span>
+<span class="source-line-no">1709</span><span id="line-1709"></span>
+<span class="source-line-no">1710</span><span id="line-1710">    /** The token is to be ignored. */</span>
+<span class="source-line-no">1711</span><span id="line-1711">    protected static final int IGNORE    = 2;</span>
+<span class="source-line-no">1712</span><span id="line-1712"></span>
+<span class="source-line-no">1713</span><span id="line-1713">    /**</span>
+<span class="source-line-no">1714</span><span id="line-1714">     *  Return CHARACTER, if you think this was a plain character; ELEMENT, if</span>
+<span class="source-line-no">1715</span><span id="line-1715">     *  you think this was a wiki markup element, and IGNORE, if you think</span>
+<span class="source-line-no">1716</span><span id="line-1716">     *  we should ignore this altogether.</span>
+<span class="source-line-no">1717</span><span id="line-1717">     *  &lt;p&gt;</span>
+<span class="source-line-no">1718</span><span id="line-1718">     *  To add your own MarkupParser, you can override this method, but it</span>
+<span class="source-line-no">1719</span><span id="line-1719">     *  is recommended that you call super.parseToken() as well to gain advantage</span>
+<span class="source-line-no">1720</span><span id="line-1720">     *  of JSPWiki's own markup.  You can call it at the start of your own</span>
+<span class="source-line-no">1721</span><span id="line-1721">     *  parseToken() or end - it does not matter.</span>
+<span class="source-line-no">1722</span><span id="line-1722">     *</span>
+<span class="source-line-no">1723</span><span id="line-1723">     * @param ch The character under investigation</span>
+<span class="source-line-no">1724</span><span id="line-1724">     * @return {@link #ELEMENT}, {@link #CHARACTER} or {@link #IGNORE}.</span>
+<span class="source-line-no">1725</span><span id="line-1725">     * @throws IOException If parsing fails.</span>
+<span class="source-line-no">1726</span><span id="line-1726">     */</span>
+<span class="source-line-no">1727</span><span id="line-1727">    protected int parseToken( final int ch ) throws IOException {</span>
+<span class="source-line-no">1728</span><span id="line-1728">        Element el = null;</span>
+<span class="source-line-no">1729</span><span id="line-1729">        //  Now, check the incoming token.</span>
+<span class="source-line-no">1730</span><span id="line-1730">        switch( ch ) {</span>
+<span class="source-line-no">1731</span><span id="line-1731">          case '\r':</span>
+<span class="source-line-no">1732</span><span id="line-1732">            // DOS linefeeds we forget</span>
+<span class="source-line-no">1733</span><span id="line-1733">            return IGNORE;</span>
+<span class="source-line-no">1734</span><span id="line-1734"></span>
+<span class="source-line-no">1735</span><span id="line-1735">          case '\n':</span>
+<span class="source-line-no">1736</span><span id="line-1736">            //  Close things like headings, etc.</span>
+<span class="source-line-no">1737</span><span id="line-1737">            // FIXME: This is not really very fast</span>
+<span class="source-line-no">1738</span><span id="line-1738">            closeHeadings();</span>
+<span class="source-line-no">1739</span><span id="line-1739"></span>
+<span class="source-line-no">1740</span><span id="line-1740">            popElement( "dl" ); // Close definition lists.</span>
+<span class="source-line-no">1741</span><span id="line-1741">            if( m_istable ) {</span>
+<span class="source-line-no">1742</span><span id="line-1742">                popElement("tr");</span>
+<span class="source-line-no">1743</span><span id="line-1743">            }</span>
+<span class="source-line-no">1744</span><span id="line-1744">            m_isdefinition = false;</span>
+<span class="source-line-no">1745</span><span id="line-1745">            if( m_newLine ) {</span>
+<span class="source-line-no">1746</span><span id="line-1746">                // Paragraph change.</span>
+<span class="source-line-no">1747</span><span id="line-1747">                startBlockLevel();</span>
+<span class="source-line-no">1748</span><span id="line-1748">                //  Figure out which elements cannot be enclosed inside a &lt;p&gt;&lt;/p&gt; pair according to XHTML rules.</span>
+<span class="source-line-no">1749</span><span id="line-1749">                final String nextLine = peekAheadLine();</span>
+<span class="source-line-no">1750</span><span id="line-1750">                if( nextLine.isEmpty() ||</span>
+<span class="source-line-no">1751</span><span id="line-1751">                     ( !nextLine.isEmpty() &amp;&amp;</span>
+<span class="source-line-no">1752</span><span id="line-1752">                       !nextLine.startsWith( "{{{" ) &amp;&amp;</span>
+<span class="source-line-no">1753</span><span id="line-1753">                       !nextLine.startsWith( "----" ) &amp;&amp;</span>
+<span class="source-line-no">1754</span><span id="line-1754">                       !nextLine.startsWith( "%%" ) &amp;&amp;</span>
+<span class="source-line-no">1755</span><span id="line-1755">                       "*#!;".indexOf( nextLine.charAt( 0 ) ) == -1 ) ) {</span>
+<span class="source-line-no">1756</span><span id="line-1756">                    pushElement( new Element( "p" ) );</span>
+<span class="source-line-no">1757</span><span id="line-1757">                    m_isOpenParagraph = true;</span>
+<span class="source-line-no">1758</span><span id="line-1758"></span>
+<span class="source-line-no">1759</span><span id="line-1759">                    if( m_restartitalic ) {</span>
+<span class="source-line-no">1760</span><span id="line-1760">                        pushElement( new Element( "i" ) );</span>
+<span class="source-line-no">1761</span><span id="line-1761">                        m_isitalic = true;</span>
+<span class="source-line-no">1762</span><span id="line-1762">                        m_restartitalic = false;</span>
+<span class="source-line-no">1763</span><span id="line-1763">                    }</span>
+<span class="source-line-no">1764</span><span id="line-1764">                    if( m_restartbold ) {</span>
+<span class="source-line-no">1765</span><span id="line-1765">                        pushElement( new Element( "b" ) );</span>
+<span class="source-line-no">1766</span><span id="line-1766">                        m_isbold = true;</span>
+<span class="source-line-no">1767</span><span id="line-1767">                        m_restartbold = false;</span>
+<span class="source-line-no">1768</span><span id="line-1768">                    }</span>
+<span class="source-line-no">1769</span><span id="line-1769">                }</span>
+<span class="source-line-no">1770</span><span id="line-1770">            } else {</span>
+<span class="source-line-no">1771</span><span id="line-1771">                m_plainTextBuf.append("\n");</span>
+<span class="source-line-no">1772</span><span id="line-1772">                m_newLine = true;</span>
+<span class="source-line-no">1773</span><span id="line-1773">            }</span>
+<span class="source-line-no">1774</span><span id="line-1774">            return IGNORE;</span>
+<span class="source-line-no">1775</span><span id="line-1775"></span>
+<span class="source-line-no">1776</span><span id="line-1776">          case '\\':</span>
+<span class="source-line-no">1777</span><span id="line-1777">            el = handleBackslash();</span>
+<span class="source-line-no">1778</span><span id="line-1778">            break;</span>
+<span class="source-line-no">1779</span><span id="line-1779"></span>
+<span class="source-line-no">1780</span><span id="line-1780">          case '_':</span>
+<span class="source-line-no">1781</span><span id="line-1781">            el = handleUnderscore();</span>
+<span class="source-line-no">1782</span><span id="line-1782">            break;</span>
+<span class="source-line-no">1783</span><span id="line-1783"></span>
+<span class="source-line-no">1784</span><span id="line-1784">          case '\'':</span>
+<span class="source-line-no">1785</span><span id="line-1785">            el = handleApostrophe();</span>
+<span class="source-line-no">1786</span><span id="line-1786">            break;</span>
+<span class="source-line-no">1787</span><span id="line-1787"></span>
+<span class="source-line-no">1788</span><span id="line-1788">          case '{':</span>
+<span class="source-line-no">1789</span><span id="line-1789">            el = handleOpenbrace( m_newLine );</span>
+<span class="source-line-no">1790</span><span id="line-1790">            break;</span>
+<span class="source-line-no">1791</span><span id="line-1791"></span>
+<span class="source-line-no">1792</span><span id="line-1792">          case '}':</span>
+<span class="source-line-no">1793</span><span id="line-1793">            el = handleClosebrace();</span>
+<span class="source-line-no">1794</span><span id="line-1794">            break;</span>
+<span class="source-line-no">1795</span><span id="line-1795"></span>
+<span class="source-line-no">1796</span><span id="line-1796">          case '-':</span>
+<span class="source-line-no">1797</span><span id="line-1797">            if( m_newLine ) {</span>
+<span class="source-line-no">1798</span><span id="line-1798">                el = handleDash();</span>
+<span class="source-line-no">1799</span><span id="line-1799">            }</span>
+<span class="source-line-no">1800</span><span id="line-1800">            break;</span>
+<span class="source-line-no">1801</span><span id="line-1801"></span>
+<span class="source-line-no">1802</span><span id="line-1802">          case '!':</span>
+<span class="source-line-no">1803</span><span id="line-1803">            if( m_newLine ) {</span>
+<span class="source-line-no">1804</span><span id="line-1804">                el = handleHeading();</span>
+<span class="source-line-no">1805</span><span id="line-1805">            }</span>
+<span class="source-line-no">1806</span><span id="line-1806">            break;</span>
+<span class="source-line-no">1807</span><span id="line-1807"></span>
+<span class="source-line-no">1808</span><span id="line-1808">          case ';':</span>
+<span class="source-line-no">1809</span><span id="line-1809">            if( m_newLine ) {</span>
+<span class="source-line-no">1810</span><span id="line-1810">                el = handleDefinitionList();</span>
+<span class="source-line-no">1811</span><span id="line-1811">            }</span>
+<span class="source-line-no">1812</span><span id="line-1812">            break;</span>
+<span class="source-line-no">1813</span><span id="line-1813"></span>
+<span class="source-line-no">1814</span><span id="line-1814">          case ':':</span>
+<span class="source-line-no">1815</span><span id="line-1815">            if( m_isdefinition ) {</span>
+<span class="source-line-no">1816</span><span id="line-1816">                popElement( "dt" );</span>
+<span class="source-line-no">1817</span><span id="line-1817">                el = pushElement( new Element( "dd" ) );</span>
+<span class="source-line-no">1818</span><span id="line-1818">                m_isdefinition = false;</span>
+<span class="source-line-no">1819</span><span id="line-1819">            }</span>
+<span class="source-line-no">1820</span><span id="line-1820">            break;</span>
+<span class="source-line-no">1821</span><span id="line-1821"></span>
+<span class="source-line-no">1822</span><span id="line-1822">          case '[':</span>
+<span class="source-line-no">1823</span><span id="line-1823">            el = handleOpenbracket();</span>
 <span class="source-line-no">1824</span><span id="line-1824">            break;</span>
 <span class="source-line-no">1825</span><span id="line-1825"></span>
-<span class="source-line-no">1826</span><span id="line-1826">          case '#':</span>
+<span class="source-line-no">1826</span><span id="line-1826">          case '*':</span>
 <span class="source-line-no">1827</span><span id="line-1827">            if( m_newLine ) {</span>
-<span class="source-line-no">1828</span><span id="line-1828">                pushBack( '#' );</span>
+<span class="source-line-no">1828</span><span id="line-1828">                pushBack( '*' );</span>
 <span class="source-line-no">1829</span><span id="line-1829">                el = handleGeneralList();</span>
 <span class="source-line-no">1830</span><span id="line-1830">            }</span>
 <span class="source-line-no">1831</span><span id="line-1831">            break;</span>
 <span class="source-line-no">1832</span><span id="line-1832"></span>
-<span class="source-line-no">1833</span><span id="line-1833">          case '|':</span>
-<span class="source-line-no">1834</span><span id="line-1834">            el = handleBar( m_newLine );</span>
-<span class="source-line-no">1835</span><span id="line-1835">            break;</span>
-<span class="source-line-no">1836</span><span id="line-1836"></span>
-<span class="source-line-no">1837</span><span id="line-1837">          case '~':</span>
-<span class="source-line-no">1838</span><span id="line-1838">            el = handleTilde();</span>
-<span class="source-line-no">1839</span><span id="line-1839">            break;</span>
-<span class="source-line-no">1840</span><span id="line-1840"></span>
-<span class="source-line-no">1841</span><span id="line-1841">          case '%':</span>
-<span class="source-line-no">1842</span><span id="line-1842">            el = handleDiv( false );</span>
-<span class="source-line-no">1843</span><span id="line-1843">            break;</span>
-<span class="source-line-no">1844</span><span id="line-1844"></span>
-<span class="source-line-no">1845</span><span id="line-1845">          case '/':</span>
-<span class="source-line-no">1846</span><span id="line-1846">            el = handleSlash();</span>
-<span class="source-line-no">1847</span><span id="line-1847">            break;</span>
-<span class="source-line-no">1848</span><span id="line-1848"></span>
-<span class="source-line-no">1849</span><span id="line-1849">          default:</span>
+<span class="source-line-no">1833</span><span id="line-1833">          case '#':</span>
+<span class="source-line-no">1834</span><span id="line-1834">            if( m_newLine ) {</span>
+<span class="source-line-no">1835</span><span id="line-1835">                pushBack( '#' );</span>
+<span class="source-line-no">1836</span><span id="line-1836">                el = handleGeneralList();</span>
+<span class="source-line-no">1837</span><span id="line-1837">            }</span>
+<span class="source-line-no">1838</span><span id="line-1838">            break;</span>
+<span class="source-line-no">1839</span><span id="line-1839"></span>
+<span class="source-line-no">1840</span><span id="line-1840">          case '|':</span>
+<span class="source-line-no">1841</span><span id="line-1841">            el = handleBar( m_newLine );</span>
+<span class="source-line-no">1842</span><span id="line-1842">            break;</span>
+<span class="source-line-no">1843</span><span id="line-1843"></span>
+<span class="source-line-no">1844</span><span id="line-1844">          case '~':</span>
+<span class="source-line-no">1845</span><span id="line-1845">            el = handleTilde();</span>
+<span class="source-line-no">1846</span><span id="line-1846">            break;</span>
+<span class="source-line-no">1847</span><span id="line-1847"></span>
+<span class="source-line-no">1848</span><span id="line-1848">          case '%':</span>
+<span class="source-line-no">1849</span><span id="line-1849">            el = handleDiv( false );</span>
 <span class="source-line-no">1850</span><span id="line-1850">            break;</span>
-<span class="source-line-no">1851</span><span id="line-1851">        }</span>
-<span class="source-line-no">1852</span><span id="line-1852"></span>
-<span class="source-line-no">1853</span><span id="line-1853">        return el != null ? ELEMENT : CHARACTER;</span>
-<span class="source-line-no">1854</span><span id="line-1854">    }</span>
+<span class="source-line-no">1851</span><span id="line-1851"></span>
+<span class="source-line-no">1852</span><span id="line-1852">          case '/':</span>
+<span class="source-line-no">1853</span><span id="line-1853">            el = handleSlash();</span>
+<span class="source-line-no">1854</span><span id="line-1854">            break;</span>
 <span class="source-line-no">1855</span><span id="line-1855"></span>
-<span class="source-line-no">1856</span><span id="line-1856">    private void closeHeadings() {</span>
-<span class="source-line-no">1857</span><span id="line-1857">        if( m_lastHeading != null &amp;&amp; !m_wysiwygEditorMode ) {</span>
-<span class="source-line-no">1858</span><span id="line-1858">            // Add the hash anchor element at the end of the heading</span>
-<span class="source-line-no">1859</span><span id="line-1859">            addElement( new Element("a").setAttribute( "class",HASHLINK )</span>
-<span class="source-line-no">1860</span><span id="line-1860">                                              .setAttribute( "href","#" + m_lastHeading.m_titleAnchor )</span>
-<span class="source-line-no">1861</span><span id="line-1861">                                              .setText( "#" ) );</span>
-<span class="source-line-no">1862</span><span id="line-1862">            m_lastHeading = null;</span>
-<span class="source-line-no">1863</span><span id="line-1863">        }</span>
-<span class="source-line-no">1864</span><span id="line-1864">        popElement( "h2" );</span>
-<span class="source-line-no">1865</span><span id="line-1865">        popElement( "h3" );</span>
-<span class="source-line-no">1866</span><span id="line-1866">        popElement( "h4" );</span>
-<span class="source-line-no">1867</span><span id="line-1867">    }</span>
-<span class="source-line-no">1868</span><span id="line-1868"></span>
-<span class="source-line-no">1869</span><span id="line-1869">    /**</span>
-<span class="source-line-no">1870</span><span id="line-1870">     *  Parses the entire document from the Reader given in the constructor or set by {@link #setInputReader(Reader)}.</span>
-<span class="source-line-no">1871</span><span id="line-1871">     *</span>
-<span class="source-line-no">1872</span><span id="line-1872">     *  @return A WikiDocument, ready to be passed to the renderer.</span>
-<span class="source-line-no">1873</span><span id="line-1873">     *  @throws IOException If parsing cannot be accomplished.</span>
-<span class="source-line-no">1874</span><span id="line-1874">     */</span>
-<span class="source-line-no">1875</span><span id="line-1875">    @Override</span>
-<span class="source-line-no">1876</span><span id="line-1876">    public WikiDocument parse() throws IOException {</span>
-<span class="source-line-no">1877</span><span id="line-1877">        final WikiDocument d = new WikiDocument( m_context.getPage() );</span>
-<span class="source-line-no">1878</span><span id="line-1878">        d.setContext( m_context );</span>
-<span class="source-line-no">1879</span><span id="line-1879">        final Element rootElement = new Element( "domroot" );</span>
-<span class="source-line-no">1880</span><span id="line-1880">        d.setRootElement( rootElement );</span>
-<span class="source-line-no">1881</span><span id="line-1881">        fillBuffer( rootElement );</span>
-<span class="source-line-no">1882</span><span id="line-1882">        paragraphify( rootElement );</span>
-<span class="source-line-no">1883</span><span id="line-1883"></span>
-<span class="source-line-no">1884</span><span id="line-1884">        return d;</span>
-<span class="source-line-no">1885</span><span id="line-1885">    }</span>
-<span class="source-line-no">1886</span><span id="line-1886"></span>
-<span class="source-line-no">1887</span><span id="line-1887">    /**</span>
-<span class="source-line-no">1888</span><span id="line-1888">     *  Checks out that the first paragraph is correctly installed.</span>
-<span class="source-line-no">1889</span><span id="line-1889">     *</span>
-<span class="source-line-no">1890</span><span id="line-1890">     *  @param rootElement element to be checked.</span>
-<span class="source-line-no">1891</span><span id="line-1891">     */</span>
-<span class="source-line-no">1892</span><span id="line-1892">    private void paragraphify( final Element rootElement) {</span>
-<span class="source-line-no">1893</span><span id="line-1893">        //  Add the paragraph tag to the first paragraph</span>
-<span class="source-line-no">1894</span><span id="line-1894">        final List&lt; Content &gt; kids = rootElement.getContent();</span>
-<span class="source-line-no">1895</span><span id="line-1895">        if( rootElement.getChild( "p" ) != null ) {</span>
-<span class="source-line-no">1896</span><span id="line-1896">            final ArrayList&lt;Content&gt; ls = new ArrayList&lt;&gt;();</span>
-<span class="source-line-no">1897</span><span id="line-1897">            int idxOfFirstContent = 0;</span>
-<span class="source-line-no">1898</span><span id="line-1898">            int count = 0;</span>
-<span class="source-line-no">1899</span><span id="line-1899"></span>
-<span class="source-line-no">1900</span><span id="line-1900">            for( final Iterator&lt; Content &gt; i = kids.iterator(); i.hasNext(); count++ ) {</span>
-<span class="source-line-no">1901</span><span id="line-1901">                final Content c = i.next();</span>
-<span class="source-line-no">1902</span><span id="line-1902">                if( c instanceof Element ) {</span>
-<span class="source-line-no">1903</span><span id="line-1903">                    final String name = ( ( Element )c ).getName();</span>
-<span class="source-line-no">1904</span><span id="line-1904">                    if( isBlockLevel( name ) ) {</span>
-<span class="source-line-no">1905</span><span id="line-1905">                        break;</span>
-<span class="source-line-no">1906</span><span id="line-1906">                    }</span>
-<span class="source-line-no">1907</span><span id="line-1907">                }</span>
-<span class="source-line-no">1908</span><span id="line-1908"></span>
-<span class="source-line-no">1909</span><span id="line-1909">                if( !( c instanceof ProcessingInstruction ) ) {</span>
-<span class="source-line-no">1910</span><span id="line-1910">                    ls.add( c );</span>
-<span class="source-line-no">1911</span><span id="line-1911">                    if( idxOfFirstContent == 0 ) {</span>
-<span class="source-line-no">1912</span><span id="line-1912">                        idxOfFirstContent = count;</span>
+<span class="source-line-no">1856</span><span id="line-1856">          default:</span>
+<span class="source-line-no">1857</span><span id="line-1857">            break;</span>
+<span class="source-line-no">1858</span><span id="line-1858">        }</span>
+<span class="source-line-no">1859</span><span id="line-1859"></span>
+<span class="source-line-no">1860</span><span id="line-1860">        return el != null ? ELEMENT : CHARACTER;</span>
+<span class="source-line-no">1861</span><span id="line-1861">    }</span>
+<span class="source-line-no">1862</span><span id="line-1862"></span>
+<span class="source-line-no">1863</span><span id="line-1863">    private void closeHeadings() {</span>
+<span class="source-line-no">1864</span><span id="line-1864">        if( m_lastHeading != null &amp;&amp; !m_wysiwygEditorMode ) {</span>
+<span class="source-line-no">1865</span><span id="line-1865">            // Add the hash anchor element at the end of the heading</span>
+<span class="source-line-no">1866</span><span id="line-1866">            addElement( new Element("a").setAttribute( "class",HASHLINK )</span>
+<span class="source-line-no">1867</span><span id="line-1867">                                              .setAttribute( "href","#" + m_lastHeading.m_titleAnchor )</span>
+<span class="source-line-no">1868</span><span id="line-1868">                                              .setText( "#" ) );</span>
+<span class="source-line-no">1869</span><span id="line-1869">            m_lastHeading = null;</span>
+<span class="source-line-no">1870</span><span id="line-1870">        }</span>
+<span class="source-line-no">1871</span><span id="line-1871">        popElement( "h2" );</span>
+<span class="source-line-no">1872</span><span id="line-1872">        popElement( "h3" );</span>
+<span class="source-line-no">1873</span><span id="line-1873">        popElement( "h4" );</span>
+<span class="source-line-no">1874</span><span id="line-1874">    }</span>
+<span class="source-line-no">1875</span><span id="line-1875"></span>
+<span class="source-line-no">1876</span><span id="line-1876">    /**</span>
+<span class="source-line-no">1877</span><span id="line-1877">     *  Parses the entire document from the Reader given in the constructor or set by {@link #setInputReader(Reader)}.</span>
+<span class="source-line-no">1878</span><span id="line-1878">     *</span>
+<span class="source-line-no">1879</span><span id="line-1879">     *  @return A WikiDocument, ready to be passed to the renderer.</span>
+<span class="source-line-no">1880</span><span id="line-1880">     *  @throws IOException If parsing cannot be accomplished.</span>
+<span class="source-line-no">1881</span><span id="line-1881">     */</span>
+<span class="source-line-no">1882</span><span id="line-1882">    @Override</span>
+<span class="source-line-no">1883</span><span id="line-1883">    public WikiDocument parse() throws IOException {</span>
+<span class="source-line-no">1884</span><span id="line-1884">        final WikiDocument d = new WikiDocument( m_context.getPage() );</span>
+<span class="source-line-no">1885</span><span id="line-1885">        d.setContext( m_context );</span>
+<span class="source-line-no">1886</span><span id="line-1886">        final Element rootElement = new Element( "domroot" );</span>
+<span class="source-line-no">1887</span><span id="line-1887">        d.setRootElement( rootElement );</span>
+<span class="source-line-no">1888</span><span id="line-1888">        fillBuffer( rootElement );</span>
+<span class="source-line-no">1889</span><span id="line-1889">        paragraphify( rootElement );</span>
+<span class="source-line-no">1890</span><span id="line-1890"></span>
+<span class="source-line-no">1891</span><span id="line-1891">        return d;</span>
+<span class="source-line-no">1892</span><span id="line-1892">    }</span>
+<span class="source-line-no">1893</span><span id="line-1893"></span>
+<span class="source-line-no">1894</span><span id="line-1894">    /**</span>
+<span class="source-line-no">1895</span><span id="line-1895">     *  Checks out that the first paragraph of the given element is correctly installed, be it the document root or a %%-div.</span>
+<span class="source-line-no">1896</span><span id="line-1896">     *</span>
+<span class="source-line-no">1897</span><span id="line-1897">     *  @param element element to be checked.</span>
+<span class="source-line-no">1898</span><span id="line-1898">     */</span>
+<span class="source-line-no">1899</span><span id="line-1899">    private void paragraphify( final Element element ) {</span>
+<span class="source-line-no">1900</span><span id="line-1900">        //  Add the paragraph tag to the first paragraph</span>
+<span class="source-line-no">1901</span><span id="line-1901">        final List&lt; Content &gt; kids = element.getContent();</span>
+<span class="source-line-no">1902</span><span id="line-1902">        if( element.getChild( "p" ) != null ) {</span>
+<span class="source-line-no">1903</span><span id="line-1903">            final ArrayList&lt;Content&gt; ls = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">1904</span><span id="line-1904">            int idxOfFirstContent = -1;</span>
+<span class="source-line-no">1905</span><span id="line-1905">            int count = 0;</span>
+<span class="source-line-no">1906</span><span id="line-1906"></span>
+<span class="source-line-no">1907</span><span id="line-1907">            for( final Iterator&lt; Content &gt; i = kids.iterator(); i.hasNext(); count++ ) {</span>
+<span class="source-line-no">1908</span><span id="line-1908">                final Content c = i.next();</span>
+<span class="source-line-no">1909</span><span id="line-1909">                if( c instanceof Element ) {</span>
+<span class="source-line-no">1910</span><span id="line-1910">                    final String name = ( ( Element )c ).getName();</span>
+<span class="source-line-no">1911</span><span id="line-1911">                    if( isBlockLevel( name ) ) {</span>
+<span class="source-line-no">1912</span><span id="line-1912">                        break;</span>
 <span class="source-line-no">1913</span><span id="line-1913">                    }</span>
 <span class="source-line-no">1914</span><span id="line-1914">                }</span>
-<span class="source-line-no">1915</span><span id="line-1915">            }</span>
-<span class="source-line-no">1916</span><span id="line-1916"></span>
-<span class="source-line-no">1917</span><span id="line-1917">            //  If there were any elements, then add a new &lt;p&gt; (unless it would be an empty one)</span>
-<span class="source-line-no">1918</span><span id="line-1918">            if(!ls.isEmpty()) {</span>
-<span class="source-line-no">1919</span><span id="line-1919">                final Element newel = new Element("p");</span>
-<span class="source-line-no">1920</span><span id="line-1920">                for( final Content c : ls ) {</span>
-<span class="source-line-no">1921</span><span id="line-1921">                    c.detach();</span>
-<span class="source-line-no">1922</span><span id="line-1922">                    newel.addContent( c );</span>
-<span class="source-line-no">1923</span><span id="line-1923">                }</span>
-<span class="source-line-no">1924</span><span id="line-1924"></span>
-<span class="source-line-no">1925</span><span id="line-1925">                // Make sure there are no empty &lt;p/&gt; tags added.</span>
-<span class="source-line-no">1926</span><span id="line-1926">                if( !newel.getTextTrim().isEmpty() || !newel.getChildren().isEmpty() ) {</span>
-<span class="source-line-no">1927</span><span id="line-1927">                    rootElement.addContent( idxOfFirstContent, newel );</span>
-<span class="source-line-no">1928</span><span id="line-1928">                }</span>
-<span class="source-line-no">1929</span><span id="line-1929">            }</span>
-<span class="source-line-no">1930</span><span id="line-1930">        }</span>
-<span class="source-line-no">1931</span><span id="line-1931">    }</span>
-<span class="source-line-no">1932</span><span id="line-1932"></span>
-<span class="source-line-no">1933</span><span id="line-1933">}</span>
+<span class="source-line-no">1915</span><span id="line-1915"></span>
+<span class="source-line-no">1916</span><span id="line-1916">                if( !( c instanceof ProcessingInstruction ) ) {</span>
+<span class="source-line-no">1917</span><span id="line-1917">                    ls.add( c );</span>
+<span class="source-line-no">1918</span><span id="line-1918">                    if( idxOfFirstContent == -1 ) {</span>
+<span class="source-line-no">1919</span><span id="line-1919">                        idxOfFirstContent = count;</span>
+<span class="source-line-no">1920</span><span id="line-1920">                    }</span>
+<span class="source-line-no">1921</span><span id="line-1921">                }</span>
+<span class="source-line-no">1922</span><span id="line-1922">            }</span>
+<span class="source-line-no">1923</span><span id="line-1923"></span>
+<span class="source-line-no">1924</span><span id="line-1924">            //  If there were any elements, then add a new &lt;p&gt; (unless it would be an empty one)</span>
+<span class="source-line-no">1925</span><span id="line-1925">            if(!ls.isEmpty()) {</span>
+<span class="source-line-no">1926</span><span id="line-1926">                final Element newel = new Element("p");</span>
+<span class="source-line-no">1927</span><span id="line-1927">                for( final Content c : ls ) {</span>
+<span class="source-line-no">1928</span><span id="line-1928">                    c.detach();</span>
+<span class="source-line-no">1929</span><span id="line-1929">                    newel.addContent( c );</span>
+<span class="source-line-no">1930</span><span id="line-1930">                }</span>
+<span class="source-line-no">1931</span><span id="line-1931"></span>
+<span class="source-line-no">1932</span><span id="line-1932">                // Make sure there are no empty &lt;p/&gt; tags added.</span>
+<span class="source-line-no">1933</span><span id="line-1933">                if( !newel.getTextTrim().isEmpty() || !newel.getChildren().isEmpty() ) {</span>
+<span class="source-line-no">1934</span><span id="line-1934">                    element.addContent( idxOfFirstContent, newel );</span>
+<span class="source-line-no">1935</span><span id="line-1935">                }</span>
+<span class="source-line-no">1936</span><span id="line-1936">            }</span>
+<span class="source-line-no">1937</span><span id="line-1937">        }</span>
+<span class="source-line-no">1938</span><span id="line-1938">    }</span>
+<span class="source-line-no">1939</span><span id="line-1939"></span>
+<span class="source-line-no">1940</span><span id="line-1940">}</span>
 
 
 

@@ -202,7 +202,7 @@
 | Unchanged                  | [org.apache.wiki.plugin.IfPlugin]                                | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.Image]                                   | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.IndexPlugin]                             | ![Not serializable]                 | ![No changes]         |
-| Unchanged                  | [org.apache.wiki.plugin.InsertPage]                              | ![Not serializable]                 | ![No changes]         |
+| Modified                   | [org.apache.wiki.plugin.InsertPage]                              | ![Not serializable]                 | ![Method added to public class] |
 | Added                      | [org.apache.wiki.plugin.LanguagePlugin]                          | ![Not serializable]                 | ![Method added to public class] |
 | Unchanged                  | [org.apache.wiki.plugin.ListLocksPlugin]                         | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.Note]                                    | ![Not serializable]                 | ![No changes]         |
@@ -216,7 +216,7 @@
 | Removed                    | [org.apache.wiki.plugin.SampleAjaxPlugin]                        | ![Not serializable]                 | ![Class removed] ![Superclass removed] ![Method removed] ![Constructor removed] |
 | Unchanged                  | [org.apache.wiki.plugin.Search]                                  | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.SessionsPlugin]                          | ![Not serializable]                 | ![No changes]         |
-| Unchanged                  | [org.apache.wiki.plugin.TableOfContents]                         | ![Not serializable]                 | ![No changes]         |
+| Modified                   | [org.apache.wiki.plugin.TableOfContents]                         | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.UndefinedPagesPlugin]                    | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.UnusedPagesPlugin]                       | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.WeblogArchivePlugin]                     | ![Not serializable]                 | ![No changes]         |
@@ -251,7 +251,7 @@
 | Unchanged                  | [org.apache.wiki.rss.AtomFeed]                                   | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.DefaultRSSGenerator]                        | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.Entry]                                      | ![Not serializable]                 | ![No changes]         |
-| Unchanged                  | [org.apache.wiki.rss.Feed]                                       | ![Not serializable]                 | ![No changes]         |
+| Modified                   | [org.apache.wiki.rss.Feed]                                       | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.RSS10Feed]                                  | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.RSS20Feed]                                  | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.rss.RSSGenerator]                               | ![Not serializable]                 | ![No changes]         |
@@ -6283,9 +6283,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status    | Modifiers | Type  | Name         | Extends    | JDK    | Serialization       | Compatibility Changes |
-|-----------|-----------|-------|--------------|------------|--------|---------------------|-----------------------|
-| Unchanged | `public`  | Class | `InsertPage` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status   | Modifiers | Type  | Name         | Extends    | JDK    | Serialization       | Compatibility Changes |
+|----------|-----------|-------|--------------|------------|--------|---------------------|-----------------------|
+| Modified | `public`  | Class | `InsertPage` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Constructors
@@ -6297,11 +6297,12 @@ ___
 
 #### Methods
 
-| Status    | Modifiers | Generics | Type       | Method                                          | Annotations | Throws              | Compatibility Changes |
-|-----------|-----------|----------|------------|-------------------------------------------------|-------------|---------------------|-----------------------|
-| Unchanged | `public`  |          | [`String`] | `execute`([`Context`], [`Map<String, String>`]) |             | [`PluginException`] | ![No changes]         |
-| Unchanged | `public`  |          | [`String`] | `getDisplayName`([`Locale`])                    |             |                     | ![No changes]         |
-| Unchanged | `public`  |          | [`String`] | `getSnipExample`()                              |             |                     | ![No changes]         |
+| Status    | Modifiers    | Generics | Type       | Method                                          | Annotations | Throws              | Compatibility Changes |
+|-----------|--------------|----------|------------|-------------------------------------------------|-------------|---------------------|-----------------------|
+| Unchanged | `public`     |          | [`String`] | `execute`([`Context`], [`Map<String, String>`]) |             | [`PluginException`] | ![No changes]         |
+| Added     | **`public`** |          | **`void`** | **`executeParser`**([`PluginElement`], [`Context`], [`Map<String, String>`]) |  |   | ![Method added to public class] |
+| Unchanged | `public`     |          | [`String`] | `getDisplayName`([`Locale`])                    |             |                     | ![No changes]         |
+| Unchanged | `public`     |          | [`String`] | `getSnipExample`()                              |             |                     | ![No changes]         |
 
 
 #### Fields
@@ -6783,9 +6784,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status    | Modifiers | Type  | Name              | Extends    | JDK    | Serialization       | Compatibility Changes |
-|-----------|-----------|-------|-------------------|------------|--------|---------------------|-----------------------|
-| Unchanged | `public`  | Class | `TableOfContents` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status   | Modifiers | Type  | Name              | Extends    | JDK    | Serialization       | Compatibility Changes |
+|----------|-----------|-------|-------------------|------------|--------|---------------------|-----------------------|
+| Modified | `public`  | Class | `TableOfContents` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Constructors
@@ -6807,12 +6808,13 @@ ___
 
 #### Fields
 
-| Status    | Modifiers                 | Type       | Name             | Annotations | Compatibility Changes |
-|-----------|---------------------------|------------|------------------|-------------|-----------------------|
-| Unchanged | `public` `static` `final` | [`String`] | `PARAM_NUMBERED` |             | ![No changes]         |
-| Unchanged | `public` `static` `final` | [`String`] | `PARAM_PREFIX`   |             | ![No changes]         |
-| Unchanged | `public` `static` `final` | [`String`] | `PARAM_START`    |             | ![No changes]         |
-| Unchanged | `public` `static` `final` | [`String`] | `PARAM_TITLE`    |             | ![No changes]         |
+| Status    | Modifiers                             | Type           | Name                    | Annotations | Compatibility Changes |
+|-----------|---------------------------------------|----------------|-------------------------|-------------|-----------------------|
+| Added     | **`public`** **`static`** **`final`** | **[`String`]** | `ATTR_HEADING_LISTENER` |             | ![No changes]         |
+| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_NUMBERED`        |             | ![No changes]         |
+| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_PREFIX`          |             | ![No changes]         |
+| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_START`           |             | ![No changes]         |
+| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_TITLE`           |             | ![No changes]         |
 
 ___
 
@@ -8053,9 +8055,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status    | Modifiers           | Type  | Name   | Extends    | JDK    | Serialization       | Compatibility Changes |
-|-----------|---------------------|-------|--------|------------|--------|---------------------|-----------------------|
-| Unchanged | `public` `abstract` | Class | `Feed` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status   | Modifiers           | Type  | Name   | Extends    | JDK    | Serialization       | Compatibility Changes |
+|----------|---------------------|-------|--------|------------|--------|---------------------|-----------------------|
+| Modified | `public` `abstract` | Class | `Feed` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Constructors
@@ -8067,22 +8069,23 @@ ___
 
 #### Methods
 
-| Status    | Modifiers           | Generics | Type       | Method                                        | Annotations | Throws | Compatibility Changes |
-|-----------|---------------------|----------|------------|-----------------------------------------------|-------------|--------|-----------------------|
-| Unchanged | `public`            |          | `void`     | `addEntry`([`Entry`])                         |             |        | ![No changes]         |
-| Unchanged | `static` `public`   |          | [`String`] | `format`([`String`])                          |             |        | ![No changes]         |
-| Unchanged | `public`            |          | [`String`] | `getChannelDescription`()                     |             |        | ![No changes]         |
-| Unchanged | `public`            |          | [`String`] | `getChannelLanguage`()                        |             |        | ![No changes]         |
-| Unchanged | `public`            |          | [`String`] | `getChannelTitle`()                           |             |        | ![No changes]         |
-| Unchanged | `public`            |          | [`String`] | `getFeedURL`()                                |             |        | ![No changes]         |
-| Unchanged | `protected`         |          | [`String`] | `getMimeType`([`ServletContext`], [`String`]) |             |        | ![No changes]         |
-| Unchanged | `static` `public`   |          | [`String`] | `getSiteName`([`Context`])                    |             |        | ![No changes]         |
-| Unchanged | `public` `abstract` |          | [`String`] | `getString`()                                 |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`     | `setChannelDescription`([`String`])           |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`     | `setChannelLanguage`([`String`])              |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`     | `setChannelTitle`([`String`])                 |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`     | `setFeedURL`([`String`])                      |             |        | ![No changes]         |
-| Unchanged | `public`            |          | `void`     | `setMode`([`String`])                         |             |        | ![No changes]         |
+| Status    | Modifiers           | Generics | Type           | Method                                        | Annotations | Throws | Compatibility Changes |
+|-----------|---------------------|----------|----------------|-----------------------------------------------|-------------|--------|-----------------------|
+| Unchanged | `public`            |          | `void`         | `addEntry`([`Entry`])                         |             |        | ![No changes]         |
+| Unchanged | `static` `public`   |          | [`String`]     | `format`([`String`])                          |             |        | ![No changes]         |
+| Unchanged | `public`            |          | [`String`]     | `getChannelDescription`()                     |             |        | ![No changes]         |
+| Unchanged | `public`            |          | [`String`]     | `getChannelLanguage`()                        |             |        | ![No changes]         |
+| Unchanged | `public`            |          | [`String`]     | `getChannelTitle`()                           |             |        | ![No changes]         |
+| Unchanged | `public`            |          | [`String`]     | `getFeedURL`()                                |             |        | ![No changes]         |
+| Unchanged | `protected`         |          | [`String`]     | `getMimeType`([`ServletContext`], [`String`]) |             |        | ![No changes]         |
+| Added     | **`protected`**     |          | **[`String`]** | **`getSelfURL`**([`String`])                  |             |        | ![No changes]         |
+| Unchanged | `static` `public`   |          | [`String`]     | `getSiteName`([`Context`])                    |             |        | ![No changes]         |
+| Unchanged | `public` `abstract` |          | [`String`]     | `getString`()                                 |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`         | `setChannelDescription`([`String`])           |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`         | `setChannelLanguage`([`String`])              |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`         | `setChannelTitle`([`String`])                 |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`         | `setFeedURL`([`String`])                      |             |        | ![No changes]         |
+| Unchanged | `public`            |          | `void`         | `setMode`([`String`])                         |             |        | ![No changes]         |
 
 
 #### Fields
@@ -13534,7 +13537,7 @@ ___
 
 ___
 
-*Generated on: 2026-12-28 17:20:16.214+0000*.
+*Generated on: 2026-12-29 17:20:59.617+0000*.
 
 [1]: # "org.apache.wiki.ProductUpdateChecker$Status[]"
 [2]: # "java.lang.String[]"

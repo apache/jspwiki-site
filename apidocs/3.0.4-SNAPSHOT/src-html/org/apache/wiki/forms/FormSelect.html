@@ -43,144 +43,146 @@
 <span class="source-line-no">030</span><span id="line-30">import java.util.HashMap;</span>
 <span class="source-line-no">031</span><span id="line-31">import java.util.Map;</span>
 <span class="source-line-no">032</span><span id="line-32">import java.util.ResourceBundle;</span>
-<span class="source-line-no">033</span><span id="line-33"></span>
-<span class="source-line-no">034</span><span id="line-34">/**</span>
-<span class="source-line-no">035</span><span id="line-35"> *  Creates a Form select field.</span>
-<span class="source-line-no">036</span><span id="line-36"> */</span>
-<span class="source-line-no">037</span><span id="line-37">public class FormSelect extends FormElement {</span>
-<span class="source-line-no">038</span><span id="line-38"></span>
-<span class="source-line-no">039</span><span id="line-39">    /**</span>
-<span class="source-line-no">040</span><span id="line-40">     *  {@inheritDoc}</span>
-<span class="source-line-no">041</span><span id="line-41">     */</span>
-<span class="source-line-no">042</span><span id="line-42">    @Override</span>
-<span class="source-line-no">043</span><span id="line-43">    public String execute( final Context ctx, final Map&lt; String, String &gt; params ) throws PluginException {</span>
-<span class="source-line-no">044</span><span id="line-44">        // Don't render if no error and error-only-rendering is on.</span>
-<span class="source-line-no">045</span><span id="line-45">        final FormInfo info = getFormInfo( ctx );</span>
-<span class="source-line-no">046</span><span id="line-46">        final ResourceBundle rb = Preferences.getBundle( ctx, Plugin.CORE_PLUGINS_RESOURCEBUNDLE );</span>
-<span class="source-line-no">047</span><span id="line-47">        Map&lt; String, String &gt; previousValues = null;</span>
-<span class="source-line-no">048</span><span id="line-48"></span>
-<span class="source-line-no">049</span><span id="line-49">        if( info != null ) {</span>
-<span class="source-line-no">050</span><span id="line-50">            if( info.hide() ) {</span>
-<span class="source-line-no">051</span><span id="line-51">                return "&lt;p&gt;" + rb.getString( "forminput.noneedtoshow" ) + "&lt;/p&gt;";</span>
-<span class="source-line-no">052</span><span id="line-52">            }</span>
-<span class="source-line-no">053</span><span id="line-53">            previousValues = info.getSubmission();</span>
-<span class="source-line-no">054</span><span id="line-54">        }</span>
-<span class="source-line-no">055</span><span id="line-55"></span>
-<span class="source-line-no">056</span><span id="line-56">        if( previousValues == null ) {</span>
-<span class="source-line-no">057</span><span id="line-57">            previousValues = new HashMap&lt;&gt;();</span>
-<span class="source-line-no">058</span><span id="line-58">        }</span>
-<span class="source-line-no">059</span><span id="line-59"></span>
-<span class="source-line-no">060</span><span id="line-60">        final Element field = buildSelect( params, previousValues, rb );</span>
-<span class="source-line-no">061</span><span id="line-61"></span>
-<span class="source-line-no">062</span><span id="line-62">        // We should look for extra params, e.g. width, ..., here.</span>
-<span class="source-line-no">063</span><span id="line-63">        return XhtmlUtil.serialize(field); // ctx.getEngine().getContentEncoding()</span>
-<span class="source-line-no">064</span><span id="line-64">    }</span>
-<span class="source-line-no">065</span><span id="line-65"></span>
+<span class="source-line-no">033</span><span id="line-33">import java.util.regex.Pattern;</span>
+<span class="source-line-no">034</span><span id="line-34"></span>
+<span class="source-line-no">035</span><span id="line-35">/**</span>
+<span class="source-line-no">036</span><span id="line-36"> *  Creates a Form select field.</span>
+<span class="source-line-no">037</span><span id="line-37"> */</span>
+<span class="source-line-no">038</span><span id="line-38">public class FormSelect extends FormElement {</span>
+<span class="source-line-no">039</span><span id="line-39"></span>
+<span class="source-line-no">040</span><span id="line-40">    /**</span>
+<span class="source-line-no">041</span><span id="line-41">     *  {@inheritDoc}</span>
+<span class="source-line-no">042</span><span id="line-42">     */</span>
+<span class="source-line-no">043</span><span id="line-43">    @Override</span>
+<span class="source-line-no">044</span><span id="line-44">    public String execute( final Context ctx, final Map&lt; String, String &gt; params ) throws PluginException {</span>
+<span class="source-line-no">045</span><span id="line-45">        // Don't render if no error and error-only-rendering is on.</span>
+<span class="source-line-no">046</span><span id="line-46">        final FormInfo info = getFormInfo( ctx );</span>
+<span class="source-line-no">047</span><span id="line-47">        final ResourceBundle rb = Preferences.getBundle( ctx, Plugin.CORE_PLUGINS_RESOURCEBUNDLE );</span>
+<span class="source-line-no">048</span><span id="line-48">        Map&lt; String, String &gt; previousValues = null;</span>
+<span class="source-line-no">049</span><span id="line-49"></span>
+<span class="source-line-no">050</span><span id="line-50">        if( info != null ) {</span>
+<span class="source-line-no">051</span><span id="line-51">            if( info.hide() ) {</span>
+<span class="source-line-no">052</span><span id="line-52">                return "&lt;p&gt;" + rb.getString( "forminput.noneedtoshow" ) + "&lt;/p&gt;";</span>
+<span class="source-line-no">053</span><span id="line-53">            }</span>
+<span class="source-line-no">054</span><span id="line-54">            previousValues = info.getSubmission();</span>
+<span class="source-line-no">055</span><span id="line-55">        }</span>
+<span class="source-line-no">056</span><span id="line-56"></span>
+<span class="source-line-no">057</span><span id="line-57">        if( previousValues == null ) {</span>
+<span class="source-line-no">058</span><span id="line-58">            previousValues = new HashMap&lt;&gt;();</span>
+<span class="source-line-no">059</span><span id="line-59">        }</span>
+<span class="source-line-no">060</span><span id="line-60"></span>
+<span class="source-line-no">061</span><span id="line-61">        final Element field = buildSelect( params, previousValues, rb );</span>
+<span class="source-line-no">062</span><span id="line-62"></span>
+<span class="source-line-no">063</span><span id="line-63">        // We should look for extra params, e.g. width, ..., here.</span>
+<span class="source-line-no">064</span><span id="line-64">        return XhtmlUtil.serialize(field); // ctx.getEngine().getContentEncoding()</span>
+<span class="source-line-no">065</span><span id="line-65">    }</span>
 <span class="source-line-no">066</span><span id="line-66"></span>
-<span class="source-line-no">067</span><span id="line-67">    /**</span>
-<span class="source-line-no">068</span><span id="line-68">     * Builds a Select element.</span>
-<span class="source-line-no">069</span><span id="line-69">     */</span>
-<span class="source-line-no">070</span><span id="line-70">    private Element buildSelect(</span>
-<span class="source-line-no">071</span><span id="line-71">            final Map&lt; String, String &gt; pluginParams,</span>
-<span class="source-line-no">072</span><span id="line-72">            final Map&lt; String, String &gt; ctxValues,</span>
-<span class="source-line-no">073</span><span id="line-73">            final ResourceBundle rb )</span>
-<span class="source-line-no">074</span><span id="line-74">            throws PluginException {</span>
-<span class="source-line-no">075</span><span id="line-75">        final String inputName = pluginParams.get( PARAM_INPUTNAME );</span>
-<span class="source-line-no">076</span><span id="line-76">        if ( inputName == null ) {</span>
-<span class="source-line-no">077</span><span id="line-77">            throw new PluginException( rb.getString( "formselect.namemissing" ) );</span>
-<span class="source-line-no">078</span><span id="line-78">        }</span>
-<span class="source-line-no">079</span><span id="line-79">    </span>
-<span class="source-line-no">080</span><span id="line-80">        String inputValue = pluginParams.get( PARAM_VALUE );</span>
-<span class="source-line-no">081</span><span id="line-81">        String previousValue = ctxValues.get( inputName );</span>
-<span class="source-line-no">082</span><span id="line-82">        //</span>
-<span class="source-line-no">083</span><span id="line-83">        // We provide several ways to override the separator, in case some input application the default value.</span>
-<span class="source-line-no">084</span><span id="line-84">        //</span>
-<span class="source-line-no">085</span><span id="line-85">        String optionSeparator = pluginParams.get( "separator" );</span>
-<span class="source-line-no">086</span><span id="line-86">        if ( optionSeparator == null ) {</span>
-<span class="source-line-no">087</span><span id="line-87">            optionSeparator = ctxValues.get( "separator." + inputName);</span>
-<span class="source-line-no">088</span><span id="line-88">        }</span>
-<span class="source-line-no">089</span><span id="line-89">        if ( optionSeparator == null ) {</span>
-<span class="source-line-no">090</span><span id="line-90">            optionSeparator = ctxValues.get( "select.separator" );</span>
-<span class="source-line-no">091</span><span id="line-91">        }</span>
-<span class="source-line-no">092</span><span id="line-92">        if ( optionSeparator == null ) {</span>
-<span class="source-line-no">093</span><span id="line-93">            optionSeparator = ";";</span>
-<span class="source-line-no">094</span><span id="line-94">        }</span>
-<span class="source-line-no">095</span><span id="line-95">        </span>
-<span class="source-line-no">096</span><span id="line-96">        String optionSelector = pluginParams.get( "selector" );</span>
-<span class="source-line-no">097</span><span id="line-97">        if ( optionSelector == null ) {</span>
-<span class="source-line-no">098</span><span id="line-98">            optionSelector = ctxValues.get( "selector." + inputName );</span>
-<span class="source-line-no">099</span><span id="line-99">        }</span>
-<span class="source-line-no">100</span><span id="line-100">        if ( optionSelector == null ) {</span>
-<span class="source-line-no">101</span><span id="line-101">            optionSelector = ctxValues.get( "select.selector" );</span>
-<span class="source-line-no">102</span><span id="line-102">        }</span>
-<span class="source-line-no">103</span><span id="line-103">        if ( optionSelector == null ) {</span>
-<span class="source-line-no">104</span><span id="line-104">            optionSelector = "*";</span>
-<span class="source-line-no">105</span><span id="line-105">        }</span>
-<span class="source-line-no">106</span><span id="line-106">        if ( optionSelector.equals( optionSeparator ) ) {</span>
-<span class="source-line-no">107</span><span id="line-107">            optionSelector = null;</span>
-<span class="source-line-no">108</span><span id="line-108">        }</span>
-<span class="source-line-no">109</span><span id="line-109">        if ( inputValue == null ) {</span>
-<span class="source-line-no">110</span><span id="line-110">            inputValue = "";</span>
-<span class="source-line-no">111</span><span id="line-111">        }</span>
-<span class="source-line-no">112</span><span id="line-112"></span>
-<span class="source-line-no">113</span><span id="line-113">        // If values from the context contain the separator, we assume that the plugin or something else has given us a better</span>
-<span class="source-line-no">114</span><span id="line-114">        // list to display.</span>
-<span class="source-line-no">115</span><span id="line-115">        boolean contextValueOverride = false;</span>
-<span class="source-line-no">116</span><span id="line-116">        if ( previousValue != null ) {</span>
-<span class="source-line-no">117</span><span id="line-117">            if ( previousValue.contains( optionSeparator ) ) {</span>
-<span class="source-line-no">118</span><span id="line-118">                inputValue = previousValue;</span>
-<span class="source-line-no">119</span><span id="line-119">                previousValue = null;</span>
-<span class="source-line-no">120</span><span id="line-120">            } else {</span>
-<span class="source-line-no">121</span><span id="line-121">                // If a context value exists, but it's not a list, it'll just override any existing selector indications.</span>
-<span class="source-line-no">122</span><span id="line-122">                contextValueOverride = true;</span>
-<span class="source-line-no">123</span><span id="line-123">            }</span>
-<span class="source-line-no">124</span><span id="line-124">        }</span>
-<span class="source-line-no">125</span><span id="line-125"></span>
-<span class="source-line-no">126</span><span id="line-126">        final String[] options = inputValue.split( optionSeparator );</span>
-<span class="source-line-no">127</span><span id="line-127">        int previouslySelected = -1;</span>
-<span class="source-line-no">128</span><span id="line-128">        </span>
-<span class="source-line-no">129</span><span id="line-129">        final Element[] optionElements = new Element[options.length];</span>
+<span class="source-line-no">067</span><span id="line-67"></span>
+<span class="source-line-no">068</span><span id="line-68">    /**</span>
+<span class="source-line-no">069</span><span id="line-69">     * Builds a Select element.</span>
+<span class="source-line-no">070</span><span id="line-70">     */</span>
+<span class="source-line-no">071</span><span id="line-71">    private Element buildSelect(</span>
+<span class="source-line-no">072</span><span id="line-72">            final Map&lt; String, String &gt; pluginParams,</span>
+<span class="source-line-no">073</span><span id="line-73">            final Map&lt; String, String &gt; ctxValues,</span>
+<span class="source-line-no">074</span><span id="line-74">            final ResourceBundle rb )</span>
+<span class="source-line-no">075</span><span id="line-75">            throws PluginException {</span>
+<span class="source-line-no">076</span><span id="line-76">        final String inputName = pluginParams.get( PARAM_INPUTNAME );</span>
+<span class="source-line-no">077</span><span id="line-77">        if ( inputName == null ) {</span>
+<span class="source-line-no">078</span><span id="line-78">            throw new PluginException( rb.getString( "formselect.namemissing" ) );</span>
+<span class="source-line-no">079</span><span id="line-79">        }</span>
+<span class="source-line-no">080</span><span id="line-80">    </span>
+<span class="source-line-no">081</span><span id="line-81">        String inputValue = pluginParams.get( PARAM_VALUE );</span>
+<span class="source-line-no">082</span><span id="line-82">        String previousValue = ctxValues.get( inputName );</span>
+<span class="source-line-no">083</span><span id="line-83">        //</span>
+<span class="source-line-no">084</span><span id="line-84">        // We provide several ways to override the separator, in case some input application the default value.</span>
+<span class="source-line-no">085</span><span id="line-85">        //</span>
+<span class="source-line-no">086</span><span id="line-86">        String optionSeparator = pluginParams.get( "separator" );</span>
+<span class="source-line-no">087</span><span id="line-87">        if ( optionSeparator == null ) {</span>
+<span class="source-line-no">088</span><span id="line-88">            optionSeparator = ctxValues.get( "separator." + inputName);</span>
+<span class="source-line-no">089</span><span id="line-89">        }</span>
+<span class="source-line-no">090</span><span id="line-90">        if ( optionSeparator == null ) {</span>
+<span class="source-line-no">091</span><span id="line-91">            optionSeparator = ctxValues.get( "select.separator" );</span>
+<span class="source-line-no">092</span><span id="line-92">        }</span>
+<span class="source-line-no">093</span><span id="line-93">        if ( optionSeparator == null ) {</span>
+<span class="source-line-no">094</span><span id="line-94">            optionSeparator = ";";</span>
+<span class="source-line-no">095</span><span id="line-95">        }</span>
+<span class="source-line-no">096</span><span id="line-96">        </span>
+<span class="source-line-no">097</span><span id="line-97">        String optionSelector = pluginParams.get( "selector" );</span>
+<span class="source-line-no">098</span><span id="line-98">        if ( optionSelector == null ) {</span>
+<span class="source-line-no">099</span><span id="line-99">            optionSelector = ctxValues.get( "selector." + inputName );</span>
+<span class="source-line-no">100</span><span id="line-100">        }</span>
+<span class="source-line-no">101</span><span id="line-101">        if ( optionSelector == null ) {</span>
+<span class="source-line-no">102</span><span id="line-102">            optionSelector = ctxValues.get( "select.selector" );</span>
+<span class="source-line-no">103</span><span id="line-103">        }</span>
+<span class="source-line-no">104</span><span id="line-104">        if ( optionSelector == null ) {</span>
+<span class="source-line-no">105</span><span id="line-105">            optionSelector = "*";</span>
+<span class="source-line-no">106</span><span id="line-106">        }</span>
+<span class="source-line-no">107</span><span id="line-107">        if ( optionSelector.equals( optionSeparator ) ) {</span>
+<span class="source-line-no">108</span><span id="line-108">            optionSelector = null;</span>
+<span class="source-line-no">109</span><span id="line-109">        }</span>
+<span class="source-line-no">110</span><span id="line-110">        if ( inputValue == null ) {</span>
+<span class="source-line-no">111</span><span id="line-111">            inputValue = "";</span>
+<span class="source-line-no">112</span><span id="line-112">        }</span>
+<span class="source-line-no">113</span><span id="line-113"></span>
+<span class="source-line-no">114</span><span id="line-114">        // If values from the context contain the separator, we assume that the plugin or something else has given us a better</span>
+<span class="source-line-no">115</span><span id="line-115">        // list to display.</span>
+<span class="source-line-no">116</span><span id="line-116">        boolean contextValueOverride = false;</span>
+<span class="source-line-no">117</span><span id="line-117">        if ( previousValue != null ) {</span>
+<span class="source-line-no">118</span><span id="line-118">            if ( previousValue.contains( optionSeparator ) ) {</span>
+<span class="source-line-no">119</span><span id="line-119">                inputValue = previousValue;</span>
+<span class="source-line-no">120</span><span id="line-120">                previousValue = null;</span>
+<span class="source-line-no">121</span><span id="line-121">            } else {</span>
+<span class="source-line-no">122</span><span id="line-122">                // If a context value exists, but it's not a list, it'll just override any existing selector indications.</span>
+<span class="source-line-no">123</span><span id="line-123">                contextValueOverride = true;</span>
+<span class="source-line-no">124</span><span id="line-124">            }</span>
+<span class="source-line-no">125</span><span id="line-125">        }</span>
+<span class="source-line-no">126</span><span id="line-126"></span>
+<span class="source-line-no">127</span><span id="line-127">        // the separator is a literal delimiter string, not a regexp, so quote it before splitting</span>
+<span class="source-line-no">128</span><span id="line-128">        final String[] options = inputValue.split( Pattern.quote( optionSeparator ) );</span>
+<span class="source-line-no">129</span><span id="line-129">        int previouslySelected = -1;</span>
 <span class="source-line-no">130</span><span id="line-130">        </span>
-<span class="source-line-no">131</span><span id="line-131">        //</span>
-<span class="source-line-no">132</span><span id="line-132">        //  Figure out which one of the options to select: prefer the one that was previously selected, otherwise try to find the one</span>
-<span class="source-line-no">133</span><span id="line-133">        //  with the "select" marker.</span>
-<span class="source-line-no">134</span><span id="line-134">        //</span>
-<span class="source-line-no">135</span><span id="line-135">        for( int i = 0; i &lt; options.length; i++ ) {</span>
-<span class="source-line-no">136</span><span id="line-136">            int indicated = -1;</span>
-<span class="source-line-no">137</span><span id="line-137">            options[i] = options[i].trim();</span>
-<span class="source-line-no">138</span><span id="line-138">            </span>
-<span class="source-line-no">139</span><span id="line-139">            if ( optionSelector != null &amp;&amp; options[i].startsWith( optionSelector ) ) {</span>
-<span class="source-line-no">140</span><span id="line-140">                options[i] = options[i].substring( optionSelector.length() );</span>
-<span class="source-line-no">141</span><span id="line-141">                indicated = i;</span>
-<span class="source-line-no">142</span><span id="line-142">            }</span>
-<span class="source-line-no">143</span><span id="line-143">            if ( previouslySelected == -1 ) {</span>
-<span class="source-line-no">144</span><span id="line-144">                if ( !contextValueOverride &amp;&amp; indicated &gt; 0 ) {</span>
-<span class="source-line-no">145</span><span id="line-145">                    previouslySelected = indicated;</span>
-<span class="source-line-no">146</span><span id="line-146">                } else if ( options[ i ].equals( previousValue ) ) {</span>
-<span class="source-line-no">147</span><span id="line-147">                    previouslySelected = i;</span>
-<span class="source-line-no">148</span><span id="line-148">                }</span>
-<span class="source-line-no">149</span><span id="line-149">            }</span>
-<span class="source-line-no">150</span><span id="line-150">            </span>
-<span class="source-line-no">151</span><span id="line-151">            // huh?</span>
-<span class="source-line-no">152</span><span id="line-152">//          optionElements[i] = new option( options[i] );</span>
-<span class="source-line-no">153</span><span id="line-153">//          optionElements[i].addElement( options[i] );</span>
-<span class="source-line-no">154</span><span id="line-154">            </span>
-<span class="source-line-no">155</span><span id="line-155">            optionElements[i] = XhtmlUtil.element(XHTML.option,options[i]);</span>
-<span class="source-line-no">156</span><span id="line-156">        }</span>
-<span class="source-line-no">157</span><span id="line-157"></span>
-<span class="source-line-no">158</span><span id="line-158">        if ( previouslySelected &gt; -1 ) {</span>
-<span class="source-line-no">159</span><span id="line-159">            optionElements[previouslySelected].setAttribute(XHTML.ATTR_selected,"true");</span>
-<span class="source-line-no">160</span><span id="line-160">        }</span>
-<span class="source-line-no">161</span><span id="line-161"></span>
-<span class="source-line-no">162</span><span id="line-162">        final Element select = XhtmlUtil.element(XHTML.select);</span>
-<span class="source-line-no">163</span><span id="line-163">        select.setAttribute(XHTML.ATTR_name,HANDLERPARAM_PREFIX + inputName);</span>
-<span class="source-line-no">164</span><span id="line-164">        for ( final Element option : optionElements ) {</span>
-<span class="source-line-no">165</span><span id="line-165">            select.addContent(option);</span>
-<span class="source-line-no">166</span><span id="line-166">        }</span>
-<span class="source-line-no">167</span><span id="line-167">        return select;</span>
-<span class="source-line-no">168</span><span id="line-168">    }</span>
-<span class="source-line-no">169</span><span id="line-169"></span>
-<span class="source-line-no">170</span><span id="line-170">}</span>
+<span class="source-line-no">131</span><span id="line-131">        final Element[] optionElements = new Element[options.length];</span>
+<span class="source-line-no">132</span><span id="line-132">        </span>
+<span class="source-line-no">133</span><span id="line-133">        //</span>
+<span class="source-line-no">134</span><span id="line-134">        //  Figure out which one of the options to select: prefer the one that was previously selected, otherwise try to find the one</span>
+<span class="source-line-no">135</span><span id="line-135">        //  with the "select" marker.</span>
+<span class="source-line-no">136</span><span id="line-136">        //</span>
+<span class="source-line-no">137</span><span id="line-137">        for( int i = 0; i &lt; options.length; i++ ) {</span>
+<span class="source-line-no">138</span><span id="line-138">            int indicated = -1;</span>
+<span class="source-line-no">139</span><span id="line-139">            options[i] = options[i].trim();</span>
+<span class="source-line-no">140</span><span id="line-140">            </span>
+<span class="source-line-no">141</span><span id="line-141">            if ( optionSelector != null &amp;&amp; options[i].startsWith( optionSelector ) ) {</span>
+<span class="source-line-no">142</span><span id="line-142">                options[i] = options[i].substring( optionSelector.length() );</span>
+<span class="source-line-no">143</span><span id="line-143">                indicated = i;</span>
+<span class="source-line-no">144</span><span id="line-144">            }</span>
+<span class="source-line-no">145</span><span id="line-145">            if ( previouslySelected == -1 ) {</span>
+<span class="source-line-no">146</span><span id="line-146">                if ( !contextValueOverride &amp;&amp; indicated &gt; 0 ) {</span>
+<span class="source-line-no">147</span><span id="line-147">                    previouslySelected = indicated;</span>
+<span class="source-line-no">148</span><span id="line-148">                } else if ( options[ i ].equals( previousValue ) ) {</span>
+<span class="source-line-no">149</span><span id="line-149">                    previouslySelected = i;</span>
+<span class="source-line-no">150</span><span id="line-150">                }</span>
+<span class="source-line-no">151</span><span id="line-151">            }</span>
+<span class="source-line-no">152</span><span id="line-152">            </span>
+<span class="source-line-no">153</span><span id="line-153">            // huh?</span>
+<span class="source-line-no">154</span><span id="line-154">//          optionElements[i] = new option( options[i] );</span>
+<span class="source-line-no">155</span><span id="line-155">//          optionElements[i].addElement( options[i] );</span>
+<span class="source-line-no">156</span><span id="line-156">            </span>
+<span class="source-line-no">157</span><span id="line-157">            optionElements[i] = XhtmlUtil.element(XHTML.option,options[i]);</span>
+<span class="source-line-no">158</span><span id="line-158">        }</span>
+<span class="source-line-no">159</span><span id="line-159"></span>
+<span class="source-line-no">160</span><span id="line-160">        if ( previouslySelected &gt; -1 ) {</span>
+<span class="source-line-no">161</span><span id="line-161">            optionElements[previouslySelected].setAttribute(XHTML.ATTR_selected,"true");</span>
+<span class="source-line-no">162</span><span id="line-162">        }</span>
+<span class="source-line-no">163</span><span id="line-163"></span>
+<span class="source-line-no">164</span><span id="line-164">        final Element select = XhtmlUtil.element(XHTML.select);</span>
+<span class="source-line-no">165</span><span id="line-165">        select.setAttribute(XHTML.ATTR_name,HANDLERPARAM_PREFIX + inputName);</span>
+<span class="source-line-no">166</span><span id="line-166">        for ( final Element option : optionElements ) {</span>
+<span class="source-line-no">167</span><span id="line-167">            select.addContent(option);</span>
+<span class="source-line-no">168</span><span id="line-168">        }</span>
+<span class="source-line-no">169</span><span id="line-169">        return select;</span>
+<span class="source-line-no">170</span><span id="line-170">    }</span>
+<span class="source-line-no">171</span><span id="line-171"></span>
+<span class="source-line-no">172</span><span id="line-172">}</span>
 
 
 
