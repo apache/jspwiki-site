@@ -202,150 +202,151 @@
 <span class="source-line-no">189</span><span id="line-189">        include |= checkIP(context, ip);</span>
 <span class="source-line-no">190</span><span id="line-190"></span>
 <span class="source-line-no">191</span><span id="line-191">        if( page != null ) {</span>
-<span class="source-line-no">192</span><span id="line-192">            // Only read the target page's content if the requesting session is allowed to view it;</span>
-<span class="source-line-no">193</span><span id="line-193">            // otherwise behave exactly as if the content did not match, so ACL-protected content</span>
-<span class="source-line-no">194</span><span id="line-194">            // cannot be probed through the contains/is parameters.</span>
+<span class="source-line-no">192</span><span id="line-192">            // Only read the target page's content, or tell whether it exists, if the requesting session is</span>
+<span class="source-line-no">193</span><span id="line-193">            // allowed to view it; otherwise behave exactly as if the content did not match, so ACL-protected</span>
+<span class="source-line-no">194</span><span id="line-194">            // pages cannot be probed through the contains/is/exists parameters.</span>
 <span class="source-line-no">195</span><span id="line-195">            String content = null;</span>
 <span class="source-line-no">196</span><span id="line-196">            final Page testedPage = context.getEngine().getManager( PageManager.class ).getPage( page );</span>
-<span class="source-line-no">197</span><span id="line-197">            if( testedPage != null &amp;&amp; context.getEngine().getManager( AuthorizationManager.class )</span>
-<span class="source-line-no">198</span><span id="line-198">                    .checkPermission( context.getWikiSession(), PermissionFactory.getPagePermission( testedPage, "view" ) ) ) {</span>
-<span class="source-line-no">199</span><span id="line-199">                content = context.getEngine().getManager( PageManager.class ).getPureText(page, WikiProvider.LATEST_VERSION).trim();</span>
-<span class="source-line-no">200</span><span id="line-200">            }</span>
-<span class="source-line-no">201</span><span id="line-201">            include |= checkContains(content,contains);</span>
-<span class="source-line-no">202</span><span id="line-202">            include |= checkIs(content,is);</span>
-<span class="source-line-no">203</span><span id="line-203">            include |= checkExists(context,page,exists);</span>
-<span class="source-line-no">204</span><span id="line-204">        }</span>
-<span class="source-line-no">205</span><span id="line-205"></span>
-<span class="source-line-no">206</span><span id="line-206">        if( var != null ) {</span>
-<span class="source-line-no">207</span><span id="line-207">            final String content = context.getEngine().getManager( VariableManager.class ).getVariable(context, var);</span>
-<span class="source-line-no">208</span><span id="line-208">            include |= checkContains(content,contains);</span>
-<span class="source-line-no">209</span><span id="line-209">            include |= checkIs(content,is);</span>
-<span class="source-line-no">210</span><span id="line-210">            include |= checkVarExists(content,exists);</span>
-<span class="source-line-no">211</span><span id="line-211">        }</span>
-<span class="source-line-no">212</span><span id="line-212"></span>
-<span class="source-line-no">213</span><span id="line-213">        return include;</span>
-<span class="source-line-no">214</span><span id="line-214">    }</span>
-<span class="source-line-no">215</span><span id="line-215"></span>
-<span class="source-line-no">216</span><span id="line-216">    private static boolean checkExists( final Context context, final String page, final String exists ) {</span>
-<span class="source-line-no">217</span><span id="line-217">        if( exists == null ) {</span>
-<span class="source-line-no">218</span><span id="line-218">            return false;</span>
-<span class="source-line-no">219</span><span id="line-219">        }</span>
-<span class="source-line-no">220</span><span id="line-220">        return !context.getEngine().getManager( PageManager.class ).wikiPageExists( page ) ^ TextUtil.isPositive(exists);</span>
-<span class="source-line-no">221</span><span id="line-221">    }</span>
-<span class="source-line-no">222</span><span id="line-222"></span>
-<span class="source-line-no">223</span><span id="line-223">    private static boolean checkVarExists( final String varContent, final String exists ) {</span>
-<span class="source-line-no">224</span><span id="line-224">        if( exists == null ) {</span>
-<span class="source-line-no">225</span><span id="line-225">            return false;</span>
-<span class="source-line-no">226</span><span id="line-226">        }</span>
-<span class="source-line-no">227</span><span id="line-227">        return varContent == null ^ TextUtil.isPositive( exists );</span>
-<span class="source-line-no">228</span><span id="line-228">    }</span>
-<span class="source-line-no">229</span><span id="line-229"></span>
-<span class="source-line-no">230</span><span id="line-230">    private static boolean checkGroup( final Context context, final String group ) {</span>
-<span class="source-line-no">231</span><span id="line-231">        if( group == null ) {</span>
-<span class="source-line-no">232</span><span id="line-232">            return false;</span>
-<span class="source-line-no">233</span><span id="line-233">        }</span>
-<span class="source-line-no">234</span><span id="line-234">        final String[] groupList = StringUtils.split(group,'|');</span>
-<span class="source-line-no">235</span><span id="line-235">        boolean include = false;</span>
-<span class="source-line-no">236</span><span id="line-236"></span>
-<span class="source-line-no">237</span><span id="line-237">        for( final String grp : groupList ) {</span>
-<span class="source-line-no">238</span><span id="line-238">            String gname = grp;</span>
-<span class="source-line-no">239</span><span id="line-239">            boolean invert = false;</span>
-<span class="source-line-no">240</span><span id="line-240">            if( grp.startsWith( "!" ) ) {</span>
-<span class="source-line-no">241</span><span id="line-241">                if( grp.length() &gt; 1 ) {</span>
-<span class="source-line-no">242</span><span id="line-242">                    gname = grp.substring( 1 );</span>
-<span class="source-line-no">243</span><span id="line-243">                }</span>
-<span class="source-line-no">244</span><span id="line-244">                invert = true;</span>
-<span class="source-line-no">245</span><span id="line-245">            }</span>
-<span class="source-line-no">246</span><span id="line-246"></span>
-<span class="source-line-no">247</span><span id="line-247">            final Principal g = context.getEngine().getManager( AuthorizationManager.class ).resolvePrincipal( gname );</span>
-<span class="source-line-no">248</span><span id="line-248"></span>
-<span class="source-line-no">249</span><span id="line-249">            include |= context.getEngine().getManager( AuthorizationManager.class ).isUserInRole( context.getWikiSession(), g ) ^ invert;</span>
-<span class="source-line-no">250</span><span id="line-250">        }</span>
-<span class="source-line-no">251</span><span id="line-251">        return include;</span>
-<span class="source-line-no">252</span><span id="line-252">    }</span>
-<span class="source-line-no">253</span><span id="line-253"></span>
-<span class="source-line-no">254</span><span id="line-254">    private static boolean checkUser( final Context context, final String user ) {</span>
-<span class="source-line-no">255</span><span id="line-255">        if( user == null || context.getCurrentUser() == null ) {</span>
-<span class="source-line-no">256</span><span id="line-256">            return false;</span>
-<span class="source-line-no">257</span><span id="line-257">        }</span>
-<span class="source-line-no">258</span><span id="line-258"></span>
-<span class="source-line-no">259</span><span id="line-259">        final String[] list = StringUtils.split(user,'|');</span>
-<span class="source-line-no">260</span><span id="line-260">        boolean include = false;</span>
-<span class="source-line-no">261</span><span id="line-261"></span>
-<span class="source-line-no">262</span><span id="line-262">        for( final String usr : list ) {</span>
-<span class="source-line-no">263</span><span id="line-263">            String userToCheck = usr;</span>
-<span class="source-line-no">264</span><span id="line-264">            boolean invert = false;</span>
-<span class="source-line-no">265</span><span id="line-265">            if( usr.startsWith( "!" ) ) {</span>
-<span class="source-line-no">266</span><span id="line-266">                invert = true;</span>
-<span class="source-line-no">267</span><span id="line-267">                // strip !</span>
-<span class="source-line-no">268</span><span id="line-268">                if( user.length() &gt; 1 ) {</span>
-<span class="source-line-no">269</span><span id="line-269">                    userToCheck = usr.substring( 1 );</span>
-<span class="source-line-no">270</span><span id="line-270">                }</span>
-<span class="source-line-no">271</span><span id="line-271">            }</span>
-<span class="source-line-no">272</span><span id="line-272"></span>
-<span class="source-line-no">273</span><span id="line-273">            include |= userToCheck.equals( context.getCurrentUser().getName() ) ^ invert;</span>
-<span class="source-line-no">274</span><span id="line-274">        }</span>
-<span class="source-line-no">275</span><span id="line-275">        return include;</span>
-<span class="source-line-no">276</span><span id="line-276">    }</span>
-<span class="source-line-no">277</span><span id="line-277"></span>
-<span class="source-line-no">278</span><span id="line-278">    // TODO: Add subnetwork matching, e.g. 10.0.0.0/8</span>
-<span class="source-line-no">279</span><span id="line-279">    private static boolean checkIP( final Context context, final String ipaddr ) {</span>
-<span class="source-line-no">280</span><span id="line-280">        if( ipaddr == null || context.getHttpRequest() == null ) {</span>
-<span class="source-line-no">281</span><span id="line-281">            return false;</span>
-<span class="source-line-no">282</span><span id="line-282">        }</span>
-<span class="source-line-no">283</span><span id="line-283"></span>
-<span class="source-line-no">284</span><span id="line-284">        final String[] list = StringUtils.split(ipaddr,'|');</span>
-<span class="source-line-no">285</span><span id="line-285">        boolean include = false;</span>
-<span class="source-line-no">286</span><span id="line-286"></span>
-<span class="source-line-no">287</span><span id="line-287">        for( final String ip : list ) {</span>
-<span class="source-line-no">288</span><span id="line-288">            String ipaddrToCheck = ip;</span>
-<span class="source-line-no">289</span><span id="line-289">            boolean invert = false;</span>
-<span class="source-line-no">290</span><span id="line-290">            if( ip.startsWith( "!" ) ) {</span>
-<span class="source-line-no">291</span><span id="line-291">                invert = true;</span>
-<span class="source-line-no">292</span><span id="line-292">                // strip !</span>
-<span class="source-line-no">293</span><span id="line-293">                if( ip.length() &gt; 1 ) {</span>
-<span class="source-line-no">294</span><span id="line-294">                    ipaddrToCheck = ip.substring( 1 );</span>
-<span class="source-line-no">295</span><span id="line-295">                }</span>
-<span class="source-line-no">296</span><span id="line-296">            }</span>
-<span class="source-line-no">297</span><span id="line-297"></span>
-<span class="source-line-no">298</span><span id="line-298">            include |= HttpUtil.ipIsInRange( context.getHttpRequest(), ipaddrToCheck ) ^ invert;</span>
-<span class="source-line-no">299</span><span id="line-299">        }</span>
-<span class="source-line-no">300</span><span id="line-300">        return include;</span>
-<span class="source-line-no">301</span><span id="line-301">    }</span>
-<span class="source-line-no">302</span><span id="line-302"></span>
-<span class="source-line-no">303</span><span id="line-303">    private static boolean doMatch( final String content, final String pattern ) throws PluginException {</span>
-<span class="source-line-no">304</span><span id="line-304">     </span>
-<span class="source-line-no">305</span><span id="line-305"></span>
-<span class="source-line-no">306</span><span id="line-306">        try {</span>
-<span class="source-line-no">307</span><span id="line-307">              // DOTALL gives '.' the same match-newlines behaviour as the previous Perl5Compiler.SINGLELINE_MASK.</span>
-<span class="source-line-no">308</span><span id="line-308">            // The match is time-boxed: pattern and page content are both author-controlled, so an unbounded</span>
-<span class="source-line-no">309</span><span id="line-309">            // backtracking match is a render-time denial of service (see TimeLimitedRegex).</span>
-<span class="source-line-no">310</span><span id="line-310">            final Pattern matchp = Pattern.compile( pattern, Pattern.DOTALL );</span>
-<span class="source-line-no">311</span><span id="line-311">            return TimeLimitedRegex.matches( content, matchp );</span>
-<span class="source-line-no">312</span><span id="line-312">            //final Pattern matchp = compiler.compile( pattern, Perl5Compiler.SINGLELINE_MASK );</span>
-<span class="source-line-no">313</span><span id="line-313">            //return matcher.matches( content, matchp );</span>
-<span class="source-line-no">314</span><span id="line-314">        } catch( final PatternSyntaxException e ) {</span>
-<span class="source-line-no">315</span><span id="line-315">            throw new PluginException( "Faulty pattern " + pattern );</span>
-<span class="source-line-no">316</span><span id="line-316">        }</span>
-<span class="source-line-no">317</span><span id="line-317"></span>
-<span class="source-line-no">318</span><span id="line-318">    }</span>
-<span class="source-line-no">319</span><span id="line-319"></span>
-<span class="source-line-no">320</span><span id="line-320">    private static boolean checkContains( final String pagecontent, final String matchPattern ) throws PluginException {</span>
-<span class="source-line-no">321</span><span id="line-321">        if( pagecontent == null || matchPattern == null ) {</span>
-<span class="source-line-no">322</span><span id="line-322">            return false;</span>
-<span class="source-line-no">323</span><span id="line-323">        }</span>
-<span class="source-line-no">324</span><span id="line-324"></span>
-<span class="source-line-no">325</span><span id="line-325">        return doMatch( pagecontent, ".*"+matchPattern+".*" );</span>
-<span class="source-line-no">326</span><span id="line-326">    }</span>
-<span class="source-line-no">327</span><span id="line-327"></span>
-<span class="source-line-no">328</span><span id="line-328">    private static boolean checkIs( final String content, final String matchPattern ) throws PluginException {</span>
-<span class="source-line-no">329</span><span id="line-329">        if( content == null || matchPattern == null ) {</span>
-<span class="source-line-no">330</span><span id="line-330">            return false;</span>
-<span class="source-line-no">331</span><span id="line-331">        }</span>
-<span class="source-line-no">332</span><span id="line-332">        return doMatch( content, "^" + matchPattern + "$");</span>
-<span class="source-line-no">333</span><span id="line-333">    }</span>
-<span class="source-line-no">334</span><span id="line-334"></span>
-<span class="source-line-no">335</span><span id="line-335">}</span>
+<span class="source-line-no">197</span><span id="line-197">            final boolean mayViewPage = testedPage != null &amp;&amp; context.getEngine().getManager( AuthorizationManager.class )</span>
+<span class="source-line-no">198</span><span id="line-198">                    .checkPermission( context.getWikiSession(), PermissionFactory.getPagePermission( testedPage, "view" ) );</span>
+<span class="source-line-no">199</span><span id="line-199">            if( mayViewPage ) {</span>
+<span class="source-line-no">200</span><span id="line-200">                content = context.getEngine().getManager( PageManager.class ).getPureText(page, WikiProvider.LATEST_VERSION).trim();</span>
+<span class="source-line-no">201</span><span id="line-201">            }</span>
+<span class="source-line-no">202</span><span id="line-202">            include |= checkContains(content,contains);</span>
+<span class="source-line-no">203</span><span id="line-203">            include |= checkIs(content,is);</span>
+<span class="source-line-no">204</span><span id="line-204">            include |= checkExists(context,page,exists,mayViewPage);</span>
+<span class="source-line-no">205</span><span id="line-205">        }</span>
+<span class="source-line-no">206</span><span id="line-206"></span>
+<span class="source-line-no">207</span><span id="line-207">        if( var != null ) {</span>
+<span class="source-line-no">208</span><span id="line-208">            final String content = context.getEngine().getManager( VariableManager.class ).getVariable(context, var);</span>
+<span class="source-line-no">209</span><span id="line-209">            include |= checkContains(content,contains);</span>
+<span class="source-line-no">210</span><span id="line-210">            include |= checkIs(content,is);</span>
+<span class="source-line-no">211</span><span id="line-211">            include |= checkVarExists(content,exists);</span>
+<span class="source-line-no">212</span><span id="line-212">        }</span>
+<span class="source-line-no">213</span><span id="line-213"></span>
+<span class="source-line-no">214</span><span id="line-214">        return include;</span>
+<span class="source-line-no">215</span><span id="line-215">    }</span>
+<span class="source-line-no">216</span><span id="line-216"></span>
+<span class="source-line-no">217</span><span id="line-217">    private static boolean checkExists( final Context context, final String page, final String exists, final boolean mayView ) {</span>
+<span class="source-line-no">218</span><span id="line-218">        if( exists == null || !mayView ) {</span>
+<span class="source-line-no">219</span><span id="line-219">            return false;</span>
+<span class="source-line-no">220</span><span id="line-220">        }</span>
+<span class="source-line-no">221</span><span id="line-221">        return !context.getEngine().getManager( PageManager.class ).wikiPageExists( page ) ^ TextUtil.isPositive(exists);</span>
+<span class="source-line-no">222</span><span id="line-222">    }</span>
+<span class="source-line-no">223</span><span id="line-223"></span>
+<span class="source-line-no">224</span><span id="line-224">    private static boolean checkVarExists( final String varContent, final String exists ) {</span>
+<span class="source-line-no">225</span><span id="line-225">        if( exists == null ) {</span>
+<span class="source-line-no">226</span><span id="line-226">            return false;</span>
+<span class="source-line-no">227</span><span id="line-227">        }</span>
+<span class="source-line-no">228</span><span id="line-228">        return varContent == null ^ TextUtil.isPositive( exists );</span>
+<span class="source-line-no">229</span><span id="line-229">    }</span>
+<span class="source-line-no">230</span><span id="line-230"></span>
+<span class="source-line-no">231</span><span id="line-231">    private static boolean checkGroup( final Context context, final String group ) {</span>
+<span class="source-line-no">232</span><span id="line-232">        if( group == null ) {</span>
+<span class="source-line-no">233</span><span id="line-233">            return false;</span>
+<span class="source-line-no">234</span><span id="line-234">        }</span>
+<span class="source-line-no">235</span><span id="line-235">        final String[] groupList = StringUtils.split(group,'|');</span>
+<span class="source-line-no">236</span><span id="line-236">        boolean include = false;</span>
+<span class="source-line-no">237</span><span id="line-237"></span>
+<span class="source-line-no">238</span><span id="line-238">        for( final String grp : groupList ) {</span>
+<span class="source-line-no">239</span><span id="line-239">            String gname = grp;</span>
+<span class="source-line-no">240</span><span id="line-240">            boolean invert = false;</span>
+<span class="source-line-no">241</span><span id="line-241">            if( grp.startsWith( "!" ) ) {</span>
+<span class="source-line-no">242</span><span id="line-242">                if( grp.length() &gt; 1 ) {</span>
+<span class="source-line-no">243</span><span id="line-243">                    gname = grp.substring( 1 );</span>
+<span class="source-line-no">244</span><span id="line-244">                }</span>
+<span class="source-line-no">245</span><span id="line-245">                invert = true;</span>
+<span class="source-line-no">246</span><span id="line-246">            }</span>
+<span class="source-line-no">247</span><span id="line-247"></span>
+<span class="source-line-no">248</span><span id="line-248">            final Principal g = context.getEngine().getManager( AuthorizationManager.class ).resolvePrincipal( gname );</span>
+<span class="source-line-no">249</span><span id="line-249"></span>
+<span class="source-line-no">250</span><span id="line-250">            include |= context.getEngine().getManager( AuthorizationManager.class ).isUserInRole( context.getWikiSession(), g ) ^ invert;</span>
+<span class="source-line-no">251</span><span id="line-251">        }</span>
+<span class="source-line-no">252</span><span id="line-252">        return include;</span>
+<span class="source-line-no">253</span><span id="line-253">    }</span>
+<span class="source-line-no">254</span><span id="line-254"></span>
+<span class="source-line-no">255</span><span id="line-255">    private static boolean checkUser( final Context context, final String user ) {</span>
+<span class="source-line-no">256</span><span id="line-256">        if( user == null || context.getCurrentUser() == null ) {</span>
+<span class="source-line-no">257</span><span id="line-257">            return false;</span>
+<span class="source-line-no">258</span><span id="line-258">        }</span>
+<span class="source-line-no">259</span><span id="line-259"></span>
+<span class="source-line-no">260</span><span id="line-260">        final String[] list = StringUtils.split(user,'|');</span>
+<span class="source-line-no">261</span><span id="line-261">        boolean include = false;</span>
+<span class="source-line-no">262</span><span id="line-262"></span>
+<span class="source-line-no">263</span><span id="line-263">        for( final String usr : list ) {</span>
+<span class="source-line-no">264</span><span id="line-264">            String userToCheck = usr;</span>
+<span class="source-line-no">265</span><span id="line-265">            boolean invert = false;</span>
+<span class="source-line-no">266</span><span id="line-266">            if( usr.startsWith( "!" ) ) {</span>
+<span class="source-line-no">267</span><span id="line-267">                invert = true;</span>
+<span class="source-line-no">268</span><span id="line-268">                // strip !</span>
+<span class="source-line-no">269</span><span id="line-269">                if( user.length() &gt; 1 ) {</span>
+<span class="source-line-no">270</span><span id="line-270">                    userToCheck = usr.substring( 1 );</span>
+<span class="source-line-no">271</span><span id="line-271">                }</span>
+<span class="source-line-no">272</span><span id="line-272">            }</span>
+<span class="source-line-no">273</span><span id="line-273"></span>
+<span class="source-line-no">274</span><span id="line-274">            include |= userToCheck.equals( context.getCurrentUser().getName() ) ^ invert;</span>
+<span class="source-line-no">275</span><span id="line-275">        }</span>
+<span class="source-line-no">276</span><span id="line-276">        return include;</span>
+<span class="source-line-no">277</span><span id="line-277">    }</span>
+<span class="source-line-no">278</span><span id="line-278"></span>
+<span class="source-line-no">279</span><span id="line-279">    // TODO: Add subnetwork matching, e.g. 10.0.0.0/8</span>
+<span class="source-line-no">280</span><span id="line-280">    private static boolean checkIP( final Context context, final String ipaddr ) {</span>
+<span class="source-line-no">281</span><span id="line-281">        if( ipaddr == null || context.getHttpRequest() == null ) {</span>
+<span class="source-line-no">282</span><span id="line-282">            return false;</span>
+<span class="source-line-no">283</span><span id="line-283">        }</span>
+<span class="source-line-no">284</span><span id="line-284"></span>
+<span class="source-line-no">285</span><span id="line-285">        final String[] list = StringUtils.split(ipaddr,'|');</span>
+<span class="source-line-no">286</span><span id="line-286">        boolean include = false;</span>
+<span class="source-line-no">287</span><span id="line-287"></span>
+<span class="source-line-no">288</span><span id="line-288">        for( final String ip : list ) {</span>
+<span class="source-line-no">289</span><span id="line-289">            String ipaddrToCheck = ip;</span>
+<span class="source-line-no">290</span><span id="line-290">            boolean invert = false;</span>
+<span class="source-line-no">291</span><span id="line-291">            if( ip.startsWith( "!" ) ) {</span>
+<span class="source-line-no">292</span><span id="line-292">                invert = true;</span>
+<span class="source-line-no">293</span><span id="line-293">                // strip !</span>
+<span class="source-line-no">294</span><span id="line-294">                if( ip.length() &gt; 1 ) {</span>
+<span class="source-line-no">295</span><span id="line-295">                    ipaddrToCheck = ip.substring( 1 );</span>
+<span class="source-line-no">296</span><span id="line-296">                }</span>
+<span class="source-line-no">297</span><span id="line-297">            }</span>
+<span class="source-line-no">298</span><span id="line-298"></span>
+<span class="source-line-no">299</span><span id="line-299">            include |= HttpUtil.ipIsInRange( context.getHttpRequest(), ipaddrToCheck ) ^ invert;</span>
+<span class="source-line-no">300</span><span id="line-300">        }</span>
+<span class="source-line-no">301</span><span id="line-301">        return include;</span>
+<span class="source-line-no">302</span><span id="line-302">    }</span>
+<span class="source-line-no">303</span><span id="line-303"></span>
+<span class="source-line-no">304</span><span id="line-304">    private static boolean doMatch( final String content, final String pattern ) throws PluginException {</span>
+<span class="source-line-no">305</span><span id="line-305">     </span>
+<span class="source-line-no">306</span><span id="line-306"></span>
+<span class="source-line-no">307</span><span id="line-307">        try {</span>
+<span class="source-line-no">308</span><span id="line-308">              // DOTALL gives '.' the same match-newlines behaviour as the previous Perl5Compiler.SINGLELINE_MASK.</span>
+<span class="source-line-no">309</span><span id="line-309">            // The match is time-boxed: pattern and page content are both author-controlled, so an unbounded</span>
+<span class="source-line-no">310</span><span id="line-310">            // backtracking match is a render-time denial of service (see TimeLimitedRegex).</span>
+<span class="source-line-no">311</span><span id="line-311">            final Pattern matchp = Pattern.compile( pattern, Pattern.DOTALL );</span>
+<span class="source-line-no">312</span><span id="line-312">            return TimeLimitedRegex.matches( content, matchp );</span>
+<span class="source-line-no">313</span><span id="line-313">            //final Pattern matchp = compiler.compile( pattern, Perl5Compiler.SINGLELINE_MASK );</span>
+<span class="source-line-no">314</span><span id="line-314">            //return matcher.matches( content, matchp );</span>
+<span class="source-line-no">315</span><span id="line-315">        } catch( final PatternSyntaxException e ) {</span>
+<span class="source-line-no">316</span><span id="line-316">            throw new PluginException( "Faulty pattern " + pattern );</span>
+<span class="source-line-no">317</span><span id="line-317">        }</span>
+<span class="source-line-no">318</span><span id="line-318"></span>
+<span class="source-line-no">319</span><span id="line-319">    }</span>
+<span class="source-line-no">320</span><span id="line-320"></span>
+<span class="source-line-no">321</span><span id="line-321">    private static boolean checkContains( final String pagecontent, final String matchPattern ) throws PluginException {</span>
+<span class="source-line-no">322</span><span id="line-322">        if( pagecontent == null || matchPattern == null ) {</span>
+<span class="source-line-no">323</span><span id="line-323">            return false;</span>
+<span class="source-line-no">324</span><span id="line-324">        }</span>
+<span class="source-line-no">325</span><span id="line-325"></span>
+<span class="source-line-no">326</span><span id="line-326">        return doMatch( pagecontent, ".*"+matchPattern+".*" );</span>
+<span class="source-line-no">327</span><span id="line-327">    }</span>
+<span class="source-line-no">328</span><span id="line-328"></span>
+<span class="source-line-no">329</span><span id="line-329">    private static boolean checkIs( final String content, final String matchPattern ) throws PluginException {</span>
+<span class="source-line-no">330</span><span id="line-330">        if( content == null || matchPattern == null ) {</span>
+<span class="source-line-no">331</span><span id="line-331">            return false;</span>
+<span class="source-line-no">332</span><span id="line-332">        }</span>
+<span class="source-line-no">333</span><span id="line-333">        return doMatch( content, "^" + matchPattern + "$");</span>
+<span class="source-line-no">334</span><span id="line-334">    }</span>
+<span class="source-line-no">335</span><span id="line-335"></span>
+<span class="source-line-no">336</span><span id="line-336">}</span>
 
 
 

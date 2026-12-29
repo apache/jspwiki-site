@@ -191,7 +191,7 @@
 | Unchanged                  | [org.apache.wiki.parser.PluginContent]                           | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.parser.VariableContent]                         | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.parser.WikiDocument]                            | ![Not serializable]                 | ![No changes]         |
-| Unchanged                  | [org.apache.wiki.plugin.AbstractReferralPlugin]                  | ![Not serializable]                 | ![No changes]         |
+| Modified                   | [org.apache.wiki.plugin.AbstractReferralPlugin]                  | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.BugReportHandler]                        | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.Counter]                                 | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.CurrentTimePlugin]                       | ![Not serializable]                 | ![No changes]         |
@@ -211,7 +211,7 @@
 | Unchanged                  | [org.apache.wiki.plugin.PluginManager]                           | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.RecentChangesPlugin]                     | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.ReferredPagesPlugin]                     | ![Not serializable]                 | ![No changes]         |
-| Unchanged                  | [org.apache.wiki.plugin.ReferringPagesPlugin]                    | ![Not serializable]                 | ![No changes]         |
+| Modified                   | [org.apache.wiki.plugin.ReferringPagesPlugin]                    | ![Not serializable]                 | ![No changes]         |
 | Unchanged                  | [org.apache.wiki.plugin.ReferringUndefinedPagesPlugin]           | ![Not serializable]                 | ![No changes]         |
 | Removed                    | [org.apache.wiki.plugin.SampleAjaxPlugin]                        | ![Not serializable]                 | ![Class removed] ![Superclass removed] ![Method removed] ![Constructor removed] |
 | Unchanged                  | [org.apache.wiki.plugin.Search]                                  | ![Not serializable]                 | ![No changes]         |
@@ -5850,9 +5850,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status    | Modifiers           | Type  | Name                     | Extends    | JDK    | Serialization       | Compatibility Changes |
-|-----------|---------------------|-------|--------------------------|------------|--------|---------------------|-----------------------|
-| Unchanged | `public` `abstract` | Class | `AbstractReferralPlugin` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status   | Modifiers           | Type  | Name                     | Extends    | JDK    | Serialization       | Compatibility Changes |
+|----------|---------------------|-------|--------------------------|------------|--------|---------------------|-----------------------|
+| Modified | `public` `abstract` | Class | `AbstractReferralPlugin` | [`Object`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Constructors
@@ -5864,15 +5864,16 @@ ___
 
 #### Methods
 
-| Status    | Modifiers   | Generics | Type             | Method                                                          | Annotations | Throws              | Compatibility Changes |
-|-----------|-------------|----------|------------------|-----------------------------------------------------------------|-------------|---------------------|-----------------------|
-| Unchanged | `protected` |          | [`String`]       | `applyColumnsStyle`([`String`])                                 |             |                     | ![No changes]         |
-| Unchanged | `protected` |          | [`List<String>`] | `filterAndSortCollection`([`Collection<String>`])               |             |                     | ![No changes]         |
-| Unchanged | `protected` |          | [`List<String>`] | `filterCollection`([`Collection<String>`])                      |             |                     | ![No changes]         |
-| Unchanged | `protected` |          | [`List<Page>`]   | `filterWikiPageCollection`([`Collection<Page>`])                |             |                     | ![No changes]         |
-| Unchanged | `public`    |          | `void`           | `initialize`([`Context`], [`Map<String, String>`])              |             | [`PluginException`] | ![No changes]         |
-| Unchanged | `protected` |          | [`String`]       | `makeHTML`([`Context`], [`String`])                             |             |                     | ![No changes]         |
-| Unchanged | `protected` |          | [`String`]       | `wikitizeCollection`([`Collection<String>`], [`String`], `int`) |             |                     | ![No changes]         |
+| Status    | Modifiers       | Generics | Type             | Method                                                          | Annotations | Throws              | Compatibility Changes |
+|-----------|-----------------|----------|------------------|-----------------------------------------------------------------|-------------|---------------------|-----------------------|
+| Unchanged | `protected`     |          | [`String`]       | `applyColumnsStyle`([`String`])                                 |             |                     | ![No changes]         |
+| Unchanged | `protected`     |          | [`List<String>`] | `filterAndSortCollection`([`Collection<String>`])               |             |                     | ![No changes]         |
+| Unchanged | `protected`     |          | [`List<String>`] | `filterCollection`([`Collection<String>`])                      |             |                     | ![No changes]         |
+| Unchanged | `protected`     |          | [`List<Page>`]   | `filterWikiPageCollection`([`Collection<Page>`])                |             |                     | ![No changes]         |
+| Unchanged | `public`        |          | `void`           | `initialize`([`Context`], [`Map<String, String>`])              |             | [`PluginException`] | ![No changes]         |
+| Unchanged | `protected`     |          | [`String`]       | `makeHTML`([`Context`], [`String`])                             |             |                     | ![No changes]         |
+| Unchanged | `protected`     |          | [`String`]       | `wikitizeCollection`([`Collection<String>`], [`String`], `int`) |             |                     | ![No changes]         |
+| Added     | **`protected`** |          | **[`String`]**   | **`wikitizeCollection`**([`Collection<String>`], [`String`], `int`, [`Function<String, String>`]) |  |  | ![No changes]     |
 
 
 #### Fields
@@ -6608,9 +6609,9 @@ ___
 - [X] Source-compatible
 - [X] Serialization-compatible
 
-| Status    | Modifiers | Type  | Name                   | Extends                    | JDK    | Serialization       | Compatibility Changes |
-|-----------|-----------|-------|------------------------|----------------------------|--------|---------------------|-----------------------|
-| Unchanged | `public`  | Class | `ReferringPagesPlugin` | [`AbstractReferralPlugin`] | JDK 17 | ![Not serializable] | ![No changes]         |
+| Status   | Modifiers | Type  | Name                   | Extends                    | JDK    | Serialization       | Compatibility Changes |
+|----------|-----------|-------|------------------------|----------------------------|--------|---------------------|-----------------------|
+| Modified | `public`  | Class | `ReferringPagesPlugin` | [`AbstractReferralPlugin`] | JDK 17 | ![Not serializable] | ![No changes]         |
 
 
 #### Constructors
@@ -6631,11 +6632,13 @@ ___
 
 #### Fields
 
-| Status    | Modifiers                 | Type       | Name           | Annotations | Compatibility Changes |
-|-----------|---------------------------|------------|----------------|-------------|-----------------------|
-| Unchanged | `public` `static` `final` | [`String`] | `PARAM_EXTRAS` |             | ![No changes]         |
-| Unchanged | `public` `static` `final` | [`String`] | `PARAM_MAX`    |             | ![No changes]         |
-| Unchanged | `public` `static` `final` | [`String`] | `PARAM_PAGE`   |             | ![No changes]         |
+| Status    | Modifiers                             | Type           | Name                   | Annotations | Compatibility Changes |
+|-----------|---------------------------------------|----------------|------------------------|-------------|-----------------------|
+| Added     | **`public`** **`static`** **`final`** | **[`String`]** | `PARAM_EXCERPT_LENGTH` |             | ![No changes]         |
+| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_EXTRAS`         |             | ![No changes]         |
+| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_MAX`            |             | ![No changes]         |
+| Unchanged | `public` `static` `final`             | [`String`]     | `PARAM_PAGE`           |             | ![No changes]         |
+| Added     | **`public`** **`static`** **`final`** | **[`String`]** | `PARAM_SHOW_EXCERPT`   |             | ![No changes]         |
 
 ___
 
@@ -13537,7 +13540,7 @@ ___
 
 ___
 
-*Generated on: 2026-12-29 17:20:59.617+0000*.
+*Generated on: 2026-12-29 20:31:07.727+0000*.
 
 [1]: # "org.apache.wiki.ProductUpdateChecker$Status[]"
 [2]: # "java.lang.String[]"
@@ -13668,6 +13671,7 @@ ___
 [`FormElement`]: # "org.apache.wiki.forms.FormElement"
 [`FormInfo`]: # "org.apache.wiki.forms.FormInfo"
 [`FormatStack`]: # "org.jdom2.output.support.FormatStack"
+[`Function<String, String>`]: # "java.util.function.Function<java.lang.String, java.lang.String>"
 [`GenericHTTPHandler`]: # "org.apache.wiki.ui.GenericHTTPHandler"
 [`GroupDatabase`]: # "org.apache.wiki.auth.authorize.GroupDatabase"
 [`GroupManager`]: # "org.apache.wiki.auth.authorize.GroupManager"
