@@ -1229,7 +1229,7 @@ ___
 
 ___
 
-*Generated on: 2026-12-29 20:31:08.062+0000*.
+*Generated on: 2026-12-30 07:49:00.140+0000*.
 
 [1]: # "com.vladsch.flexmark.parser.Parser$Builder"
 [Method added to public class]: https://img.shields.io/badge/Method_added_to_public_class-yellow "Method added to public class"
